@@ -13,6 +13,6 @@ the public barrel) lives in `src/pi/browser`.
   record, trace, error or worker reply. Text leaving the worker goes through
   `vault.redact`.
 - The causal ledger is the same `noopolis.causal-event.v1` envelope the Node
-  recorder writes; keep `turnRecorder.parity.test.ts` green.
+  recorder writes; keep the parity case in `turnRecorder.test.ts` green.
 - Tests run in Node beside each file. IndexedDB and OPFS run in the headless
   Chrome test.
