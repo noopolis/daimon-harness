@@ -4,8 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { CAUSAL_EVENT_VERSION, checkSeqContiguity, parseCausalJsonl, reconcileEvents, type CausalEvent } from "@noopolis/stele";
 
-import type { DaimonWorkerResponse } from "../../browser/index.js";
-import { bundleForBrowser, dumpOriginStorage, openChrome, serveDaimonPage, skipWithoutChrome } from "./chrome.testkit.js";
+import { assertKeyOnlyReachedProvider, bundleForBrowser, daimonClient, dumpOriginStorage, openChrome, serveDaimonPage, skipWithoutChrome } from "./chrome.testkit.js";
 
 const workerEntry = fileURLToPath(new URL("./worker.ts", import.meta.url));
 const indexEntry = fileURLToPath(new URL("./index.ts", import.meta.url));
@@ -62,31 +61,26 @@ test("headless Chrome runs wakes in a worker: the key only reaches the provider 
       await route.fulfill({ status: 200, headers: { ...CORS, "content-type": "text/event-stream" }, body: FAKE_STREAM });
     });
     await chrome.page.goto(served.origin);
-    const call = (worker: string, request: Record<string, unknown>) =>
-      chrome.page.evaluate(`window.callDaimon(${JSON.stringify(worker)}, ${JSON.stringify(request)})`) as Promise<DaimonWorkerResponse>;
-    const ok = async (worker: string, request: Record<string, unknown>) => {
-      const response = await call(worker, request);
-      if (!response.ok) throw new Error(`${request.type}: ${response.error.message}`);
-      return response.result as Record<string, unknown>;
-    };
+    const daimon = daimonClient(chrome.page);
+    const { call, ok } = daimon;
     const configure = (agent: string, ledger: string) => ({
       type: "configure", agent: { id: agent, instructions: "Reply with one word." }, model: MODEL, runId: RUN_ID,
       budget: { maxTurns: 3, maxTokens: 10_000, maxCostUsd: 1 }, ledger
     });
 
-    await chrome.page.evaluate('window.spawnDaimon("a")');
+    await daimon.spawn("a");
     await ok("a", configure("mara", "indexeddb"));
     await ok("a", { type: "set-key", provider: "openrouter", key: KEY, remember: true });
     assert.equal((await ok("a", { type: "wake", event: wakeEvent(1, "ping") })).text, "acted");
     const failed = await call("a", { type: "wake", event: wakeEvent(2, "fail-me") });
     assert.equal(failed.ok, false);
-    assert.match(!failed.ok ? failed.error.message : "", /Incorrect API key provided: \[REDACTED\]/u);
+    assert.match(failed.error?.message ?? "", /Incorrect API key provided: \[REDACTED\]/u);
     const status = await ok("a", { type: "status" });
     assert.deepEqual((status.budget as { used: unknown }).used, { turns: 2, requests: 2, tokens: 123, costUsd: (status.budget as { used: { costUsd: number } }).used.costUsd });
     const first = await ok("a", { type: "export" }) as { ledger: string; traces: string };
-    await chrome.page.evaluate('window.stopDaimon("a")');
+    await daimon.stop("a");
 
-    await chrome.page.evaluate('window.spawnDaimon("b")');
+    await daimon.spawn("b");
     await ok("b", configure("mara-opfs", "opfs"));
     assert.equal((await ok("b", { type: "restore-key", provider: "openrouter" })).restored, true);
     assert.equal((await ok("b", { type: "wake", event: wakeEvent(3, "ping again") })).text, "acted");
@@ -96,21 +90,15 @@ test("headless Chrome runs wakes in a worker: the key only reaches the provider 
     assert.match(storage, /daimon-ledger:mara\/lines/u);
     assert.match(storage, /opfs:daimon-ledger-mara-opfs\/causal\.jsonl/u);
     assert.match(storage, /daimon-keys\/keys/u);
-    const replies = await chrome.page.evaluate("JSON.stringify(window.daimonReplies)") as string;
+    const replies = await daimon.replies();
 
     const providerCalls = chrome.requests.filter((request) => request.url.startsWith("https://openrouter.ai/"));
     assert.equal(providerCalls.length, 3);
-    for (const request of chrome.requests) {
-      const carries = `${request.url}\n${JSON.stringify(request.headers)}\n${request.body}`.includes(KEY);
-      if (!carries) continue;
-      assert.equal(new URL(request.url).origin, "https://openrouter.ai", `key sent to ${request.url}`);
-      assert.equal(request.headers.authorization, `Bearer ${KEY}`);
-      assert.equal(request.url.includes(KEY) || request.body.includes(KEY), false);
-    }
     assert.equal(providerCalls.every((request) => request.headers.authorization === `Bearer ${KEY}`), true);
-    for (const [where, text] of Object.entries({ replies, storage, console: chrome.consoleLines.join("\n"), errors: chrome.pageErrors.join("\n"), ledger: first.ledger + second.ledger, traces: first.traces + second.traces })) {
-      assert.equal(text.includes(KEY), false, `key leaked into ${where}`);
-    }
+    const carried = assertKeyOnlyReachedProvider(chrome, KEY, "https://openrouter.ai", {
+      replies, storage, ledger: first.ledger + second.ledger, traces: first.traces + second.traces
+    });
+    assert.equal(carried, 3);
     assert.deepEqual(chrome.pageErrors, []);
 
     const traces = first.traces.trim().split("\n").map((line) => JSON.parse(line) as { status: string; error?: { message: string } });

@@ -240,3 +240,50 @@ const DUMP_ORIGIN_STORAGE = `(async () => {
 })()`;
 
 export const dumpOriginStorage = (page: Page): Promise<string> => page.evaluate(DUMP_ORIGIN_STORAGE) as Promise<string>;
+
+export interface DaimonWorkerReply {
+  id: number;
+  ok: boolean;
+  result?: Record<string, unknown>;
+  error?: { name: string; message: string };
+}
+
+/** Drives Daimon workers on the served page by name. */
+export const daimonClient = (page: Page) => {
+  const call = (worker: string, request: Record<string, unknown>) =>
+    page.evaluate(`window.callDaimon(${JSON.stringify(worker)}, ${JSON.stringify(request)})`) as Promise<DaimonWorkerReply>;
+  return {
+    spawn: (worker: string) => page.evaluate(`window.spawnDaimon(${JSON.stringify(worker)})`),
+    stop: (worker: string) => page.evaluate(`window.stopDaimon(${JSON.stringify(worker)})`),
+    replies: () => page.evaluate("JSON.stringify(window.daimonReplies)") as Promise<string>,
+    call,
+    ok: async (worker: string, request: Record<string, unknown>): Promise<Record<string, unknown>> => {
+      const reply = await call(worker, request);
+      if (!reply.ok) throw new Error(`${String(request.type)}: ${reply.error?.message}`);
+      return reply.result ?? {};
+    }
+  };
+};
+
+/**
+ * Fails unless `key` appears only in requests to `origin`, and there only in
+ * an auth header, never in a URL or body. Also checks every named text.
+ */
+export const assertKeyOnlyReachedProvider = (chrome: ChromeSession, key: string, origin: string, texts: Record<string, string>): number => {
+  let carried = 0;
+  for (const request of chrome.requests) {
+    if (!`${request.url}\n${JSON.stringify(request.headers)}\n${request.body}`.includes(key)) continue;
+    carried += 1;
+    if (new URL(request.url).origin !== origin) throw new Error(`key sent to ${request.url}`);
+    if (request.url.includes(key) || request.body.includes(key)) throw new Error(`key in the URL or body of ${request.url}`);
+    const inHeaders = Object.entries(request.headers).filter(([, value]) => value.includes(key)).map(([name]) => name);
+    if (inHeaders.some((name) => !["authorization", "x-api-key", "x-goog-api-key"].includes(name))) {
+      throw new Error(`key in header ${inHeaders.join(",")} of ${request.url}`);
+    }
+  }
+  const all = { ...texts, console: chrome.consoleLines.join("\n"), errors: chrome.pageErrors.join("\n") };
+  for (const [where, text] of Object.entries(all)) {
+    if (text.includes(key)) throw new Error(`key leaked into ${where}`);
+  }
+  return carried;
+};
