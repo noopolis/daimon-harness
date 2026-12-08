@@ -13,6 +13,11 @@ coordinate wakes.
 Every source file stays below 400 lines. Keep tests beside the contract they
 cover.
 
+What engines also need lives below this folder, and files named here by bare
+name may be there: the clock, runtime-home layout and ledgers in `../host/`; the
+path authority (`physicalReadiness.ts`), executable pinning and subscription
+realms in `../engines/`.
+
 `relocateRuntimeConfig` is a pure public helper for one memory-backed agent.
 It validates input and output with the config parser, rebases whole path prefixes
 throughout config values, and preserves `instructions` verbatim. Workspace,

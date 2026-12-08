@@ -14,6 +14,8 @@ deployment. Daimon owns only the per-agent runtime boundary.
 - `src/core/` defines per-agent harness contracts and the browser-safe turn
   loop behind ports (`@noopolis/daimon/core`).
 - `src/pi/` implements the contract using Pi's SDK.
+- `src/engines/` implements each CLI engine behind one handler registry.
+- `src/host/` holds the process and file primitives every layer above shares.
 - `src/observability/` records local agent/org activity traces.
 - `src/runtime/` owns the organization-runtime host and durable control plane.
 - `src/examples/` contains runnable local examples and E2E checks.
