@@ -15,3 +15,14 @@ test("redacts Grok key, refresh/access values, exact rotations, and bounds UTF-8
   assert.match(result, /\[REDACTED\]/u);
   assert.ok(Buffer.byteLength(redactCredentialText("😀".repeat(100), [], 13), "utf8") <= 13);
 });
+
+test("truncates on a UTF-8 boundary without the Node Buffer global", () => {
+  const saved = globalThis.Buffer;
+  Reflect.deleteProperty(globalThis, "Buffer");
+  try {
+    assert.equal(redactCredentialText("aé€", [], 4), "aé");
+    assert.equal(redactCredentialText("aé€", [], 6), "aé€");
+  } finally {
+    globalThis.Buffer = saved;
+  }
+});

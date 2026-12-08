@@ -353,6 +353,8 @@ no Pi, no runtime package values, no adapter folders), Pi values stay under
 `src/pi`, other folders import core through its barrel, and no new import
 cycle appears. `src/core/browserBundle.test.ts` bundles `src/core/index.ts`
 with esbuild for the browser platform and runs one turn from the bundle.
+`src/pi/browser/browserHarness.chrome.test.ts` runs the `@noopolis/daimon/browser`
+worker in headless Chrome (see [docs/browser.md](docs/browser.md)).
 `npm run check` runs typecheck, the gates and the tests together.
 
 These tests do not call a model provider.

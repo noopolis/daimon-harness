@@ -1,6 +1,6 @@
 import type { ArtifactSinkPort, MemoryToolBindingPort } from "../core/index.js";
 
-import { createTrustedPiMemoryToolContext, type PiMemoryToolContextRef } from "./memoryTools.js";
+import { createMemoryToolBinding } from "./memoryToolSpecs.js";
 import type { PiSession, PiSessionEvent } from "./piAgentWakeSupport.js";
 import { persistPiTurnArtifacts } from "./piAgentWakeSupport.js";
 import {
@@ -67,20 +67,4 @@ export const createPiArtifactSink = (input: {
 });
 
 /** Binds trusted per-turn Mneme context into the Pi memory tools' shared ref. */
-export const createPiMemoryToolBinding = (ref: PiMemoryToolContextRef): MemoryToolBindingPort => ({
-  bind: (input) => {
-    ref.observeTool = input.observeTool;
-    ref.current = createTrustedPiMemoryToolContext({
-      agentId: input.agentId,
-      memory: input.memory,
-      mode: input.mode,
-      prepared: input.prepared,
-      threadId: input.threadId,
-      wakeId: input.wakeId,
-    });
-  },
-  release: () => {
-    ref.current = undefined;
-    ref.observeTool = undefined;
-  },
-});
+export const createPiMemoryToolBinding = createMemoryToolBinding;

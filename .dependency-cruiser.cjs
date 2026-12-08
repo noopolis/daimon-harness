@@ -13,7 +13,7 @@
  * Tests run in Node and may reach internals, so the core and barrel rules
  * skip `*.test.ts` files.
  */
-const TEST = "\\.test\\.ts$";
+const TEST = "\\.(test|testkit)\\.ts$";
 const CORE = "^src/core/";
 
 /** @type {import("dependency-cruiser").IConfiguration} */
@@ -71,6 +71,13 @@ module.exports = {
       severity: "error",
       comment: "src/pi/browser is the in-page Pi session. It must not import node:*; the esbuild gate covers the bundle.",
       from: { path: "^src/pi/browser/", pathNot: TEST },
+      to: { dependencyTypes: ["core"] }
+    },
+    {
+      name: "browser-no-node-builtins",
+      severity: "error",
+      comment: "src/browser is the Pi-free browser harness. It must not import node:*; the esbuild gate covers the bundle.",
+      from: { path: "^src/browser/", pathNot: TEST },
       to: { dependencyTypes: ["core"] }
     },
     {

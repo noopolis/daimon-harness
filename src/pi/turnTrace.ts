@@ -8,6 +8,8 @@ import type { HarnessModelSpec, WakeEvent } from "../core/index.js";
 import { redactCredentialText } from "../core/index.js";
 import { ensureRuntimeHomeDirectory } from "../runtime/runtimeHomeLayout.js";
 
+export { summarizeSessionEvent } from "./sessionEvents.js";
+
 export interface PiTurnTraceModel {
   authMethod: NonNullable<HarnessModelSpec["auth"]>["method"];
   model: string;
@@ -168,39 +170,6 @@ const summarizeMemoryPrepare = (
   } : {}),
   status: input.status
 });
-
-const asObject = (value: unknown): Record<string, unknown> | undefined =>
-  typeof value === "object" && value !== null ? value as Record<string, unknown> : undefined;
-
-const asString = (value: unknown): string | undefined =>
-  typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
-
-const asNumber = (value: unknown): number | undefined =>
-  typeof value === "number" && Number.isFinite(value) ? value : undefined;
-
-export const summarizeSessionEvent = (event: unknown): PiTurnTraceToolEvent | undefined => {
-  const record = asObject(event);
-  const type = asString(record?.type);
-  if (!record || !type || type === "turn_end") {
-    return undefined;
-  }
-
-  const tool = asObject(record.tool) ?? asObject(record.toolCall) ?? asObject(record.call);
-  const name =
-    asString(record.tool_name) ??
-    asString(record.toolName) ??
-    asString(record.name) ??
-    asString(tool?.name) ??
-    "session_event";
-
-  return {
-    durationMs: asNumber(record.durationMs) ?? asNumber(record.duration_ms),
-    kind: "session",
-    name,
-    status: asString(record.status),
-    type
-  };
-};
 
 export const sanitizeTraceFileId = (value: string): string => {
   const normalized = value.replace(/[^A-Za-z0-9._-]+/gu, "_").slice(0, 128);

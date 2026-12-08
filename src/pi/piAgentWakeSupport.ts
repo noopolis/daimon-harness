@@ -18,8 +18,8 @@ import {
   type PiRawTrainingCapture,
   type PiRawTrainingCaptureOptions,
 } from "./rawTrainingCapture.js";
+import { summarizeSessionEvent, turnEndReplyText } from "./sessionEvents.js";
 import {
-  summarizeSessionEvent,
   type PiTurnTraceModel,
   type PiTurnTraceToolEvent,
 } from "./turnTrace.js";
@@ -94,14 +94,7 @@ export type PiSessionEvent = Parameters<Parameters<PiSession["subscribe"]>[0]>[0
 
 /** Reads reply text and tool summaries out of Pi session events. */
 export const piTurnEventReader: TurnEventReader<PiSessionEvent> = Object.freeze({
-  replyText: (event: PiSessionEvent): string | undefined => {
-    if (event.type !== "turn_end" || !("content" in event.message)) return undefined;
-    const { content } = event.message;
-    return typeof content === "string"
-      ? content
-      : content.filter((entry) => entry.type === "text")
-        .map((entry) => entry.text).join("");
-  },
+  replyText: (event: PiSessionEvent): string | undefined => turnEndReplyText(event),
   toolEvent: (event: PiSessionEvent) => summarizeSessionEvent(event),
 });
 

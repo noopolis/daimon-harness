@@ -3,7 +3,7 @@ import type { Model } from "@earendil-works/pi-ai/base";
 
 import type { SessionPort, TurnPromptOptions } from "../../core/index.js";
 
-type BrowserSessionEvent = Exclude<AgentEvent, { type: "agent_end" }> | {
+export type BrowserSessionEvent = Exclude<AgentEvent, { type: "agent_end" }> | {
   type: "agent_end";
   messages: AgentMessage[];
   willRetry: false;
