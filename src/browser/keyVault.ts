@@ -91,6 +91,13 @@ export class BrowserKeyVault {
     return redactCredentialText(value, [...this.#keys.values()]);
   }
 
+  /** Removes held keys only. For model output, where generic credential patterns would mangle text. */
+  scrub(text: string): string {
+    let result = text;
+    for (const key of this.#keys.values()) result = result.split(key).join("[REDACTED]");
+    return result;
+  }
+
   toJSON(): { providers: string[] } {
     return { providers: this.providers() };
   }
