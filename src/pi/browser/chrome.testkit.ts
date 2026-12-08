@@ -1,10 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { build, type Plugin } from "esbuild";
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
+import { chromium, type BrowserContext, type Page } from "playwright-core";
 
 /**
  * Test-only helpers for the headless Chrome tests in this folder. Not part of
@@ -50,6 +53,15 @@ export const chromeBinary = resolveChromeBinary();
 export const skipWithoutChrome = chromeBinary === undefined && process.env.CI !== "true"
   ? "no Chrome or Chromium binary; set CHROME_PATH or run npx playwright-core install chromium"
   : false;
+
+/**
+ * Flags on every Chrome launch: a mock keychain and a basic password store,
+ * so macOS never asks for the user's keychain. Every launch also gets a fresh
+ * temp profile, never the user's.
+ */
+export const CHROME_ISOLATION_FLAGS: readonly string[] = Object.freeze(["--use-mock-keychain", "--password-store=basic"]);
+
+const createChromeProfile = (): Promise<string> => mkdtemp(join(tmpdir(), "daimon-chrome-profile-"));
 
 /** Stubs `node:*` imports with empty modules and records who imported them. */
 export const stubNodeBuiltins = (importers: string[] = []): Plugin => ({
@@ -142,30 +154,57 @@ export interface RecordedRequest {
 }
 
 export interface ChromeSession {
-  browser: Browser;
   context: BrowserContext;
   page: Page;
+  profileDirectory: string;
   requests: RecordedRequest[];
   consoleLines: string[];
   pageErrors: string[];
+  close(): Promise<void>;
 }
 
-/** Launches headless Chrome and records every request, console line and page error, workers included. */
+/**
+ * Launches headless Chrome on a fresh temp profile with the isolation flags,
+ * and records every request, console line and page error, workers included.
+ */
 export const openChrome = async (): Promise<ChromeSession> => {
   if (chromeBinary === undefined) throw new Error("CI has no Chrome binary. Set CHROME_PATH.");
-  const browser = await chromium.launch({ executablePath: chromeBinary, headless: true });
-  const context = await browser.newContext();
+  const profileDirectory = await createChromeProfile();
+  const context = await chromium.launchPersistentContext(profileDirectory, {
+    args: [...CHROME_ISOLATION_FLAGS],
+    executablePath: chromeBinary,
+    headless: true
+  });
   const requests: RecordedRequest[] = [];
   const consoleLines: string[] = [];
   const pageErrors: string[] = [];
   context.on("request", (request) => {
     requests.push({ url: request.url(), method: request.method(), headers: request.headers(), body: request.postData() ?? "" });
   });
-  const page = await context.newPage();
+  const page = context.pages()[0] ?? await context.newPage();
   page.on("console", (message) => consoleLines.push(message.text()));
   page.on("pageerror", (error) => pageErrors.push(String(error)));
   page.on("worker", (worker) => worker.on("console", (message) => consoleLines.push(message.text())));
-  return { browser, context, page, requests, consoleLines, pageErrors };
+  return {
+    context, page, profileDirectory, requests, consoleLines, pageErrors,
+    close: async () => {
+      await context.close();
+      await rm(profileDirectory, { force: true, recursive: true });
+    }
+  };
+};
+
+/** Opens `url` in a fresh headless Chrome, waits until `selector` has text, and returns that text. */
+export const readTextWithChrome = async (url: string, selector: string, timeoutMs = 20_000): Promise<string> => {
+  const chrome = await openChrome();
+  try {
+    await chrome.page.goto(url);
+    const query = `document.querySelector(${JSON.stringify(selector)})?.textContent ?? ""`;
+    await chrome.page.waitForFunction(`(${query}).length > 0`, undefined, { timeout: timeoutMs });
+    return await chrome.page.evaluate(query) as string;
+  } finally {
+    await chrome.close();
+  }
 };
 
 /**

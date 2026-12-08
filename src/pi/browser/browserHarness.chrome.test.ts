@@ -133,7 +133,7 @@ test("headless Chrome runs wakes in a worker: the key only reaches the provider 
       assert.equal(record.state, "complete", `${record.event.event_id}: ${record.reasonCodes.join(",")}`);
     }
   } finally {
-    await chrome.browser.close();
+    await chrome.close();
     await served.close();
   }
 });
