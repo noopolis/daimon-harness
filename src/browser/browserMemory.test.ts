@@ -3,9 +3,9 @@ import test from "node:test";
 
 import { createMemoryLedger } from "@noopolis/mneme/browser";
 
-import { bindMemoryRunId, openBrowserMemory } from "./browserMemory.js";
+import { openBrowserMemory } from "./browserMemory.js";
 
-const withRunId = async (run: () => Promise<void> | void): Promise<void> => {
+const withoutRunIdEnv = async (run: () => Promise<void> | void): Promise<void> => {
   const saved = process.env.NOOPOLIS_RUN_ID;
   delete process.env.NOOPOLIS_RUN_ID;
   try {
@@ -16,14 +16,7 @@ const withRunId = async (run: () => Promise<void> | void): Promise<void> => {
   }
 };
 
-test("a worker binds one memory run id and refuses a second", () => withRunId(() => {
-  bindMemoryRunId("run-a");
-  bindMemoryRunId("run-a");
-  assert.equal(process.env.NOOPOLIS_RUN_ID, "run-a");
-  assert.throws(() => bindMemoryRunId("run-b"), /one run per worker/u);
-}));
-
-test("openBrowserMemory gives the agent a Mneme runtime on the chosen ledger", () => withRunId(async () => {
+test("openBrowserMemory gives the agent a Mneme runtime on the chosen ledger", () => withoutRunIdEnv(async () => {
   const kinds: string[] = [];
   const memory = openBrowserMemory({
     agentId: "keeper",
@@ -34,4 +27,12 @@ test("openBrowserMemory gives the agent a Mneme runtime on the chosen ledger", (
   assert.deepEqual(kinds, ["opfs:daimon-memory-keeper"]);
   assert.equal(memory.runtime.authority.bankId, "keeper");
   assert.equal(await memory.exportCausal(), "");
+}));
+
+test("the run id goes to Mneme as an option, never through the environment", () => withoutRunIdEnv(() => {
+  const ledgerFor = () => createMemoryLedger();
+  openBrowserMemory({ agentId: "keeper", runId: "run-a", ledgerFor });
+  openBrowserMemory({ agentId: "scout", runId: "run-b", ledgerFor });
+  assert.equal(process.env.NOOPOLIS_RUN_ID, undefined);
+  assert.throws(() => openBrowserMemory({ agentId: "keeper", runId: " ", ledgerFor }), /non-blank/u);
 }));

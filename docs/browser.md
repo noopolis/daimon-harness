@@ -84,12 +84,12 @@ one request may overshoot a token or cost ceiling; the next one is refused.
   `memory_locate`, `memory_register`, `memory_summarize`, `memory_forget`
   awake, plus `memory_promote` in dream sessions, and Mneme's skill text in
   its system prompt. Both harnesses build them from `src/pi/memoryToolSpecs.ts`.
-- Mneme reads the run id from `process.env.NOOPOLIS_RUN_ID`. The worker binds
-  that to `runId` and refuses a second run in the same worker.
+- The worker passes `runId` to Mneme's `runId` option, so Mneme's causal
+  events carry the host run id without touching any environment variable.
 - `export` returns Mneme's causal ledger (`memory/causal.jsonl`) as
   `memoryLedger`; it reconciles through Stele with the Daimon ledger.
 - Until Mneme PR 9 is released, Daimon installs Mneme from
-  `vendor/noopolis-mneme-0.1.3-2161630.tgz`, packed from that PR's head.
+  `vendor/noopolis-mneme-0.1.3-af06471.tgz`, packed from that PR's head.
   Swap it for the npm release before publishing Daimon.
 
 ## Not yet in the browser
