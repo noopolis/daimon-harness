@@ -1,6 +1,7 @@
 import type { AgentHandle, WakeEvent } from "../core/index.js";
 
 import { BrowserHarnessAdapter, type BrowserMindFactory } from "./browserHarness.js";
+import { openBrowserMemory, type BrowserMemory, type BrowserMemoryLedger, type BrowserMemoryLedgerKind } from "./browserMemory.js";
 import { indexedDbKeyVaultStore, indexedDbLedgerStorage, memoryLedgerStorage, opfsLedgerStorage, type LedgerStorage } from "./browserStorage.js";
 import { BrowserKeyVault, memoryKeyVaultStore, type KeyVaultStore } from "./keyVault.js";
 import { browserProvider, createAllowlistedFetch } from "./providerAllowlist.js";
@@ -22,6 +23,8 @@ export type DaimonWorkerRequest = { id: number } & (
       runId: string;
       budget?: RunBudgetLimits;
       ledger?: BrowserLedgerKind;
+      /** Mneme memory for the agent, on its own browser ledger. */
+      memory?: { ledger?: BrowserMemoryLedgerKind; tokenBudget?: number };
     }
   | { type: "set-key"; provider: string; key: string; remember?: boolean }
   | { type: "restore-key"; provider: string }
@@ -46,6 +49,7 @@ export interface DaimonWorkerOptions<TEvent, TModel> {
   mindFor: (selection: BrowserModelSelection) => BrowserMindFactory<TEvent, TModel>;
   keyStore?: KeyVaultStore;
   ledgerFor?: (kind: BrowserLedgerKind, namespace: string) => LedgerStorage;
+  memoryLedgerFor?: (kind: BrowserMemoryLedgerKind, prefix: string) => BrowserMemoryLedger;
   /** Replaces `globalThis.fetch` with the allowlisted one. Tests may pass a no-op. */
   guardFetch?: (origins: readonly string[]) => void;
 }
@@ -64,6 +68,7 @@ interface Configured {
   handle: AgentHandle;
   budget: RunBudget;
   recorder: BrowserTurnRecorder<unknown>;
+  memory?: BrowserMemory;
 }
 
 /**
@@ -96,7 +101,16 @@ export const serveDaimonWorker = <TEvent, TModel>(scope: DaimonWorkerScope, opti
           traceExtras: () => ({ budget: budget.snapshot() }),
           lockName: `daimon-ledger:${request.agent.id}`
         });
-        const adapter = new BrowserHarnessAdapter({ createMind: options.mindFor(request.model), vault, recorder, budget });
+        const memory = request.memory === undefined ? undefined : openBrowserMemory({
+          agentId: request.agent.id,
+          runId: request.runId,
+          ...request.memory,
+          ...(options.memoryLedgerFor === undefined ? {} : { ledgerFor: options.memoryLedgerFor })
+        });
+        const adapter = new BrowserHarnessAdapter({
+          createMind: options.mindFor(request.model), vault, recorder, budget,
+          ...(memory === undefined ? {} : { memory: memory.runtime })
+        });
         const agent = await adapter.startAgent({
           id: request.agent.id,
           name: request.agent.name ?? request.agent.id,
@@ -105,8 +119,8 @@ export const serveDaimonWorker = <TEvent, TModel>(scope: DaimonWorkerScope, opti
           runtimeHomePath: `browser:/agents/${request.agent.id}`,
           causalRunId: request.runId
         });
-        configured = { handle: agent, budget, recorder: recorder as BrowserTurnRecorder<unknown> };
-        return { agentId: agent.id, provider: provider.id };
+        configured = { handle: agent, budget, recorder: recorder as BrowserTurnRecorder<unknown>, ...(memory === undefined ? {} : { memory }) };
+        return { agentId: agent.id, provider: provider.id, memory: memory !== undefined };
       }
       case "set-key":
         await vault.set(request.provider, request.key, { remember: request.remember === true });
@@ -126,8 +140,12 @@ export const serveDaimonWorker = <TEvent, TModel>(scope: DaimonWorkerScope, opti
         return { agent: state.handle.status(), budget: state.budget.snapshot(), providers: vault.providers() };
       }
       case "export": {
-        const { recorder } = ready();
-        return { ledger: await recorder.exportLedger(), traces: await recorder.exportTraces() };
+        const { recorder, memory } = ready();
+        return {
+          ledger: await recorder.exportLedger(),
+          traces: await recorder.exportTraces(),
+          ...(memory === undefined ? {} : { memoryLedger: await memory.exportCausal() })
+        };
       }
       case "stop":
         await configured?.handle.stop();

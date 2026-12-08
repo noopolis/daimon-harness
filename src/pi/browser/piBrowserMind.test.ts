@@ -24,7 +24,7 @@ const scripted = (keys: Array<string | undefined>, outcome: "stop" | "error" = "
 const mind = async (streamFn: StreamFn, budget: RunBudget, key = "k-1") => {
   const faux = registerFauxProvider();
   const factory = createPiBrowserMind({ provider: "faux", model: "faux-1" }, { streamFn, resolveModel: async () => faux.getModel() });
-  return { faux, built: await factory({ agentId: "mara", instructions: "Be brief.", apiKey: () => key, budget }) };
+  return { faux, built: await factory({ agentId: "mara", name: "Mara", instructions: "Be brief.", apiKey: () => key, budget }) };
 };
 
 test("the session sends the vault key, charges usage and replies", async () => {

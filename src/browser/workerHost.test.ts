@@ -49,7 +49,7 @@ const configure = { type: "configure", agent: { id: "mara", instructions: "Be br
 test("the worker configures once, guards fetch to the provider origin and runs wakes", async () => {
   const { call, guarded } = workerUnderTest();
   assert.equal((await call({ type: "wake", event: { id: "w0", kind: "manual", text: "ping" } })).ok, false);
-  assert.deepEqual(await call(configure), { id: 2, ok: true, result: { agentId: "mara", provider: "openrouter" } });
+  assert.deepEqual(await call(configure), { id: 2, ok: true, result: { agentId: "mara", provider: "openrouter", memory: false } });
   assert.deepEqual(guarded, [["https://openrouter.ai"]]);
   assert.match(JSON.stringify(await call(configure)), /already configured/u);
   await call({ type: "set-key", provider: "openrouter", key: KEY });

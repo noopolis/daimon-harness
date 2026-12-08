@@ -1,4 +1,5 @@
 export * from "./browserHarness.js";
+export * from "./browserMemory.js";
 export * from "./browserStorage.js";
 export * from "./keyVault.js";
 export * from "./memoryWakeAcceptance.js";

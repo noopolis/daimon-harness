@@ -2,7 +2,8 @@
 
 `src/browser` holds the Pi-free half of `@noopolis/daimon/browser`: the key
 vault, provider allowlist, run budgets, ledger storage, the causal turn
-recorder, the harness adapter and the worker protocol. The Pi half (model
+recorder, Mneme memory wiring (`browserMemory.ts`), the harness adapter and
+the worker protocol. The Pi half (model
 resolution, provider transports, the session wrapper, the worker entry and
 the public barrel) lives in `src/pi/browser`.
 
@@ -14,5 +15,7 @@ the public barrel) lives in `src/pi/browser`.
   `vault.redact`.
 - The causal ledger is the same `noopolis.causal-event.v1` envelope the Node
   recorder writes; keep the parity case in `turnRecorder.test.ts` green.
+- Memory comes from `@noopolis/mneme/browser` and `@noopolis/mneme/core`,
+  never the Mneme root (it loads SQLite). Do not reimplement Mneme here.
 - Tests run in Node beside each file. IndexedDB and OPFS run in the headless
   Chrome test.

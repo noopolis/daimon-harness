@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { readMemoryContext } from "@noopolis/mneme";
-
 import type { SessionPort, WakeEvent } from "../core/index.js";
-import { BrowserHarnessAdapter, readWakeMemoryContext, type BrowserMindFactory } from "./browserHarness.js";
+import { BrowserHarnessAdapter, type BrowserMindFactory } from "./browserHarness.js";
 import { memoryLedgerStorage } from "./browserStorage.js";
 import { BrowserKeyVault } from "./keyVault.js";
 import { RunBudget } from "./runBudget.js";
@@ -87,13 +85,4 @@ test("a repeated delivery replays instead of running twice", async () => {
   assert.equal((await handle.wake(delivered)).text, "");
   assert.equal(seen.length, 1);
   await assert.rejects(handle.wake({ ...delivered, text: "changed" }), /wake_delivery_conflict/u);
-});
-
-test("the local wake-context mapping equals Mneme's", () => {
-  const events = [
-    { kind: "manual" as const, text: "x" },
-    { kind: "message" as const, from: "ana", text: "x", context: { networkId: "n", roomId: "r", teamId: "t", taskId: "k", roleId: "o", from: "b", pairPeers: ["p"], artifactPaths: ["a"] } },
-    { kind: "message" as const, text: "x", context: { from: "b" } }
-  ];
-  for (const event of events) assert.deepEqual(readWakeMemoryContext(event), readMemoryContext(event));
 });

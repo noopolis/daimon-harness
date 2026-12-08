@@ -1,8 +1,10 @@
-import type { StreamFn } from "@earendil-works/pi-agent-core/base";
+import type { AgentTool, StreamFn } from "@earendil-works/pi-agent-core/base";
 import { streamSimple, type Api, type Model } from "@earendil-works/pi-ai/base";
+import { getMemorySkillTextForMode, type MemoryWakeMode } from "@noopolis/mneme/core";
 
 import type { BrowserMindFactory, BrowserModelSelection, RunBudget } from "../../browser/index.js";
 import type { SessionPort, TurnEventReader, TurnPromptOptions } from "../../core/index.js";
+import { createMemoryAgentTools, createMemoryToolBinding, type PiMemoryToolContextRef } from "../memoryToolSpecs.js";
 import { summarizeSessionEvent, turnEndReplyText } from "../sessionEvents.js";
 import { PiBrowserSession, type BrowserSessionEvent } from "./PiBrowserSession.js";
 import { resolveBrowserModel } from "./piBrowserModels.js";
@@ -61,23 +63,41 @@ export interface PiBrowserMindOptions {
   resolveModel?: (selection: BrowserModelSelection) => Promise<Model<Api>>;
 }
 
-/** The Pi mind for one allowlisted model: a budgeted browser session per wake thread. */
+/** System prompt for a browser agent: identity, instructions and, with memory, Mneme's skill text. */
+export const browserSystemPrompt = (input: { agentId: string; name: string; instructions: string; memory: boolean }, mode: MemoryWakeMode): string => [
+  `You are ${input.name} (${input.agentId}).`,
+  input.instructions,
+  ...(input.memory ? [getMemorySkillTextForMode(mode)] : [])
+].filter((section) => section.length > 0).join("\n\n");
+
+/**
+ * The Pi mind for one allowlisted model: a budgeted browser session per wake
+ * thread, with Mneme's awake tools (dream tools in dream sessions) when a
+ * memory runtime is given.
+ */
 export const createPiBrowserMind = (
   selection: BrowserModelSelection,
   options: PiBrowserMindOptions = {}
-): BrowserMindFactory<BrowserSessionEvent, PiBrowserTraceModel> => async ({ apiKey, budget, instructions }) => {
+): BrowserMindFactory<BrowserSessionEvent, PiBrowserTraceModel> => async (input) => {
+  const { apiKey, budget, memory } = input;
   const model = await (options.resolveModel ?? resolveBrowserModel)(selection);
-  const open = () => new BudgetedPiBrowserSession(new PiBrowserSession({
+  const contextRef: PiMemoryToolContextRef = {};
+  const tools = (mode: MemoryWakeMode): AgentTool[] => memory === undefined
+    ? []
+    : createMemoryAgentTools({ agentId: input.agentId, memory, contextRef, mode }) as unknown as AgentTool[];
+  const open = (mode: MemoryWakeMode) => new BudgetedPiBrowserSession(new PiBrowserSession({
     getApiKey: apiKey,
     model,
     streamFn: budgetedStream(options.streamFn ?? streamSimple, budget),
-    systemPrompt: instructions
+    systemPrompt: browserSystemPrompt({ ...input, memory: memory !== undefined }, mode),
+    tools: tools(mode)
   }), budget);
   return {
     provider: model.provider,
-    session: open(),
-    openDreamSession: async () => open(),
+    session: open("awake"),
+    openDreamSession: async () => open("dream"),
     events: piBrowserEventReader,
-    traceModel: { api: model.api, model: model.id, provider: model.provider }
+    traceModel: { api: model.api, model: model.id, provider: model.provider },
+    ...(memory === undefined ? {} : { memoryTools: createMemoryToolBinding(contextRef) })
   };
 };

@@ -1,4 +1,4 @@
-import type { WakeMemoryContext } from "@noopolis/mneme";
+import { readMemoryContext, type MemoryRuntime } from "@noopolis/mneme/core";
 
 import {
   AgentTurnLoop,
@@ -7,6 +7,7 @@ import {
   type AgentHarnessAdapter,
   type AgentStartInput,
   type AgentStatus,
+  type MemoryToolBindingPort,
   type SessionPort,
   type TurnEventReader,
   type WakeEvent,
@@ -21,7 +22,10 @@ import type { BrowserTurnRecorder } from "./turnRecorder.js";
 
 export interface BrowserMindInput {
   agentId: string;
+  name: string;
   instructions: string;
+  /** Mneme runtime for this agent; the mind exposes its memory tools when set. */
+  memory?: MemoryRuntime;
   /** The session's `getApiKey`. The only path a key takes out of the vault. */
   apiKey: (provider: string) => string | undefined;
   budget: RunBudget;
@@ -34,6 +38,8 @@ export interface BrowserMind<TEvent, TModel> {
   openDreamSession: (sessionKey: string) => Promise<SessionPort<TEvent>>;
   events: TurnEventReader<TEvent>;
   traceModel: TModel;
+  /** Binds the trusted per-turn Mneme context to the mind's memory tools. Required with memory. */
+  memoryTools?: MemoryToolBindingPort;
 }
 
 export type BrowserMindFactory<TEvent, TModel> = (input: BrowserMindInput) => Promise<BrowserMind<TEvent, TModel>>;
@@ -43,23 +49,9 @@ export interface BrowserHarnessOptions<TEvent, TModel> {
   vault: BrowserKeyVault;
   recorder: BrowserTurnRecorder<TModel>;
   budget?: RunBudget;
+  /** Mneme runtime over a browser ledger (`@noopolis/mneme/browser`). */
+  memory?: MemoryRuntime;
 }
-
-/** Mneme's wake-context mapping, kept local until Mneme ships a browser entry. */
-export const readWakeMemoryContext = (event: { from?: string; context?: WakeEvent["context"] }): WakeMemoryContext => {
-  const context = event.context ?? {};
-  return {
-    from: event.from ?? context.from,
-    networkId: context.networkId,
-    roomId: context.roomId,
-    teamId: context.teamId,
-    taskId: context.taskId,
-    roleId: context.roleId,
-    pairPeers: context.pairPeers,
-    artifactPaths: context.artifactPaths,
-    participants: context.pairPeers
-  };
-};
 
 class BrowserAgentHandle<TEvent, TModel> implements AgentHandle {
   constructor(
@@ -108,10 +100,15 @@ export class BrowserHarnessAdapter<TEvent, TModel> implements AgentHarnessAdapte
     const { vault, recorder } = this.options;
     const mind = await this.options.createMind({
       agentId: input.id,
+      name: input.name,
       instructions: input.instructions,
+      ...(this.options.memory === undefined ? {} : { memory: this.options.memory }),
       apiKey: (provider) => vault.apiKey(provider),
       budget: this.budget
     });
+    if (this.options.memory !== undefined && mind.memoryTools === undefined) {
+      throw new Error("the browser mind exposes no memory tool binding for the configured memory");
+    }
     const loop = new AgentTurnLoop<TEvent, SessionPort<TEvent>, TModel, string>({
       acceptance: memoryWakeAcceptance(),
       agentId: input.id,
@@ -120,7 +117,8 @@ export class BrowserHarnessAdapter<TEvent, TModel> implements AgentHarnessAdapte
       events: mind.events,
       hash: browserHash,
       openDreamSession: mind.openDreamSession,
-      readMemoryContext: readWakeMemoryContext,
+      readMemoryContext,
+      ...(this.options.memory === undefined ? {} : { memory: this.options.memory, memoryTools: mind.memoryTools }),
       recorder,
       runtimeHomePath: input.runtimeHomePath,
       session: mind.session,
