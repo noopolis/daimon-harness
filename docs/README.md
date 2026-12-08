@@ -11,6 +11,8 @@ Current docs:
 - [engines.md](engines.md) - Pi harnessing, CLI engine boundaries, auth storage, and live
   checks.
 - [memory.md](memory.md) - how Daimon adapts Mneme without owning memory semantics.
+- [browser.md](browser.md) - `@noopolis/daimon/browser`: the browser harness, worker
+  protocol, key vault, provider allowlist, budgets and causal ledger.
 - [observability.md](observability.md) - causal events, raw training capture, and redacted world
   trajectories.
 
@@ -21,7 +23,9 @@ the current guide.
 Source map:
 
 - [`src/core/`](../src/core/) - runtime-neutral harness contracts.
-- [`src/pi/`](../src/pi/) - Pi adapter, prompts, world tools, memory tools, wake handling,
+- [`src/browser/`](../src/browser/) - Pi-free browser harness: key vault, allowlist, budgets,
+  ledger storage, turn recorder and worker protocol.
+- [`src/pi/`](../src/pi/) - Pi adapter (`src/pi/browser/` is the browser session and entry), prompts, world tools, memory tools, wake handling,
   and engine-session adapters.
 - [`src/runtime/`](../src/runtime/) - organization-runtime config, HTTP control process, durable
   wake acceptance, schedules, attention, production tool mounting, and engine
