@@ -88,9 +88,8 @@ one request may overshoot a token or cost ceiling; the next one is refused.
   events carry the host run id without touching any environment variable.
 - `export` returns Mneme's causal ledger (`memory/causal.jsonl`) as
   `memoryLedger`; it reconciles through Stele with the Daimon ledger.
-- Until Mneme PR 9 is released, Daimon installs Mneme from
-  `vendor/noopolis-mneme-0.1.3-ce2e90f.tgz`, packed from that PR's head.
-  Swap it for the npm release before publishing Daimon.
+- Browser memory needs `@noopolis/mneme` 0.1.4 or later: the browser
+  ledgers, the `runId` option and the browser-safe tool input schemas.
 
 ## Not yet in the browser
 
