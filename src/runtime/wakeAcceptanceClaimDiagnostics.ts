@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { performance } from "node:perf_hooks";
-import type { WakeExecutionClaim } from "./wakeAcceptanceStore.js";
+import type { WakeExecutionClaim } from "./wakeAcceptanceTypes.js";
 import { WakeTransitionLockBlockedError, type TransitionLock } from "./wakeAcceptanceProcessIdentity.js";
 
 type Identity = WakeExecutionClaim | TransitionLock | string | null;

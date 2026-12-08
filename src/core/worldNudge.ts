@@ -1,15 +1,9 @@
-import type { HashPort } from "./ports.js";
+import type { HashPort, WorldTurnContext } from "./ports.js";
 import type { WakeEvent } from "./types.js";
 
 export const WORLD_NUDGE_VERSION = "simfile.world-nudge.v1" as const;
 
-export interface WorldTurnContext {
-  readonly decisionToken?: string;
-  readonly requestId: string;
-  readonly runId?: string;
-  readonly tick?: number;
-  readonly wakeId: string;
-}
+export type { WorldTurnContext } from "./ports.js";
 
 export interface WorldToolContextRef {
   current?: WorldTurnContext;
