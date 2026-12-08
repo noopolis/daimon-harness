@@ -63,7 +63,7 @@ jobs:
         run: npm run check:deps
 
       - name: Test
-        run: npm test
+        run: npm run test:browser-ci
 
       - name: Build
         run: npm run build

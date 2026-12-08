@@ -63,6 +63,7 @@
     "verify:native": "node --experimental-strip-types src/engines/grok/broker/native/verifyArtifacts.ts",
     "verify:production-closure": "node --experimental-strip-types scripts/verifyProductionClosure.ts",
     "test": "npm run test:engine-boundary && node --import tsx --test --test-concurrency=4 \"src/**/*.test.ts\" scripts/scriptSourcePolicy.test.ts",
+    "test:browser-ci": "node --import tsx --test --test-concurrency=4 src/browser src/pi/browser",
     "emit-causal-fixture": "tsx src/observability/emitCausalFixture.ts",
     "emit-causal-fixture:spoof": "tsx src/observability/emitCausalFixture.ts --spoof",
     "live:codex-session": "node --import tsx scripts/liveCodexSession.ts",
