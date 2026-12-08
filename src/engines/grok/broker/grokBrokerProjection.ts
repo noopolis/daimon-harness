@@ -14,7 +14,7 @@ import { grokBrokerWorkerConfigPins, grokBrokerWorkerConfigSha256 } from "./grok
 import type { GrokBrokerModel, GrokBrokerReasoningEffort } from "./grokBrokerModelPolicy.js";
 import { grokWorkerSkillsSha256, parseAgentSkills, type AgentSkill } from "./grokWorkerSkills.js";
 import { GROK_WORKER_SANDBOX_PROFILE, grokWorkerEventsPathFor, renderGrokWorkerSandboxProfile, grokWorkerSandboxProfileSha256 } from "./grokWorkerSandboxProfile.js";
-import { parseOrganizationRuntimeConfig } from "../../../runtime/organizationRuntime.js";
+import { parseOrganizationRuntimeConfig } from "../../runtimeContract/organizationRuntimeParsing.js";
 
 export const GROK_BROKER_PROJECTION_VERSION = GROK_ENGINE_BROKER.projectionVersion;
 

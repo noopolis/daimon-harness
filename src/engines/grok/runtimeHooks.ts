@@ -1,9 +1,8 @@
 import path from "node:path";
-import type { WakeEnvironmentContextRef } from "../../core/index.js";
 import { resolveEngineWakeLimitOverrides } from "../codex/piWakeLimits.js";
 import type { OrganizationRuntimeAgentConfig } from "../runtimeContract/organizationRuntimeTypes.js";
 import { engineHomeName, prepareEngineExecutable } from "../executableReadiness.js";
-import type { RuntimeEngineHooks } from "../runtimeHooks.js";
+import type { EngineWakeRef, RuntimeEngineHooks } from "../runtimeHooks.js";
 import { EngineBrokerControlClient, type EngineBrokerTurnClient } from "./broker/engineBrokerControlClient.js";
 import { brokerProcessClock } from "./broker/grokBrokerTaskClock.js";
 import { grokDaimonToolName, grokMountedToolNamingRule } from "./broker/grokWorkerContract.js";
@@ -36,7 +35,7 @@ export const grokRuntimeHooks: RuntimeEngineHooks = {
 };
 
 /** @internal The production callback; no native clock enters the engine environment. */
-export function grokBrokerTurnFor(agent: OrganizationRuntimeAgentConfig, grokBroker: EngineBrokerTurnClient, wakeEnvironmentContext: WakeEnvironmentContextRef) {
+export function grokBrokerTurnFor(agent: OrganizationRuntimeAgentConfig, grokBroker: EngineBrokerTurnClient, wakeEnvironmentContext: EngineWakeRef) {
   const limits = resolveEngineWakeLimitOverrides();
   const options = { ...(limits === undefined ? {} : { limits }), ...(agent.engine.model === undefined ? {} : { model: agent.engine.model }) };
   return (prompt: string, endpoint: string, signal: AbortSignal) => {

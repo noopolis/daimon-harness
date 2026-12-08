@@ -3,7 +3,7 @@ import { admitWhenIdle } from "./grokBrokerAdmission.js";
 import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { redactCredentialText } from "../../../core/index.js";
+import { redactCredentialText } from "../../../contracts/credentialRedaction.js";
 import { CLI_ENGINE_MAX_DIAGNOSTIC_BYTES } from "../../../host/childOutput.js";
 import { EngineBrokerCapabilities } from "./engineBrokerCapabilities.js";
 import { ENGINE_BROKER_AUTH_STALE } from "./engineBrokerProtocol.js";

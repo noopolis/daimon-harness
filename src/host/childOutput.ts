@@ -1,9 +1,9 @@
 import type { ChildProcess } from "node:child_process";
 
-import { redactCredentialText } from "../core/index.js";
+import { redactCredentialText } from "../contracts/credentialRedaction.js";
 import { headUtf8, tailUtf8 } from "./utf8Window.js";
-import type { TurnUsageFailureReason } from "../engines/ledger/turnUsageLedger.js";
-import { terminateChild, trackCliChild } from "../host/cliProcess.js";
+import type { TurnUsageFailureReason } from "./childFailureReasons.js";
+import { terminateChild, trackCliChild } from "./cliProcess.js";
 
 /** Maximum assistant reply bytes retained from stdout. */
 export const CLI_ENGINE_MAX_OUTPUT_BYTES = 64 * 1024;

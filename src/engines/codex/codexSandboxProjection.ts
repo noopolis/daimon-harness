@@ -2,7 +2,7 @@ import path from "node:path";
 import { renderCodexArgs } from "./piArgs.js";
 import { codexSandboxProtectedPaths, codexSandboxReadablePaths } from "./runtimeSandbox.js";
 import { engineHomeName, prepareEngineExecutable } from "../executableReadiness.js";
-import { parseOrganizationRuntimeConfig } from "../../runtime/organizationRuntime.js";
+import { parseOrganizationRuntimeConfig } from "../runtimeContract/organizationRuntimeParsing.js";
 import { prepareOrganizationRuntimePaths } from "../physicalReadiness.js";
 
 export const CODEX_SANDBOX_PROJECTION_VERSION = "noopolis.daimon.codex-sandbox-projection.v1";

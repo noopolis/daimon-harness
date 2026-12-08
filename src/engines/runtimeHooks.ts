@@ -1,5 +1,4 @@
 import type { OrganizationRuntimeAgentConfig, OrganizationRuntimeConfig, OrganizationRuntimePathAuthority } from "./runtimeContract/organizationRuntimeTypes.js";
-import type { WakeEnvironmentContextRef } from "../core/index.js";
 import type { CliEngineOptions } from "./cliContract.js";
 import type { EngineReadiness } from "./executableReadiness.js";
 import type { EngineRuntimeHome } from "./runtimeHomeContract.js";
@@ -19,12 +18,14 @@ export type CredentialGate = Pick<AgySubscriptionRealm, "withCredential" | "clos
 export type RuntimeSandbox = Readonly<{
   codexSandboxPaths?: { readonly protectedPaths: readonly string[]; readonly readablePaths: readonly string[] };
 }>;
+/** The part of the wake context an engine reads: the id of the wake in progress. */
+export type EngineWakeRef = Readonly<{ current?: string }>;
 export type RuntimeSessionContext = Readonly<{
   agent: OrganizationRuntimeAgentConfig;
   engineHomePath: string;
   agyBusAddress?: string;
   grokBroker?: EngineBrokerTurnClient;
-  wakeEnvironmentContext: WakeEnvironmentContextRef;
+  wakeEnvironmentContext: EngineWakeRef;
   sandbox: RuntimeSandbox;
 }>;
 export type RuntimeSandboxContext = Readonly<{

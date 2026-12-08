@@ -1,6 +1,6 @@
 import { ENGINE_IDS } from "../descriptors.js";
 import { getEngineHandler } from "../registry.js";
-import { parseAttention } from "../../runtime/attention.js";
+import { parseAttention } from "./parseAttention.js";
 import { isolateRecording, parseRecording } from "./organizationRuntimeRecording.js";
 import {
   ORGANIZATION_RUNTIME_MAX_AGENTS,
