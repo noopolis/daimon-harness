@@ -63,6 +63,16 @@ export const CHROME_ISOLATION_FLAGS: readonly string[] = Object.freeze(["--use-m
 
 const createChromeProfile = (): Promise<string> => mkdtemp(join(tmpdir(), "daimon-chrome-profile-"));
 
+/** Chrome helpers can still write for a moment after close, so retry until the profile is gone. */
+const removeProfile = async (profileDirectory: string): Promise<void> => {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await rm(profileDirectory, { force: true, recursive: true, maxRetries: 3, retryDelay: 50 });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    if (!existsSync(profileDirectory)) return;
+  }
+  throw new Error(`could not remove Chrome profile ${profileDirectory}`);
+};
+
 /** Stubs `node:*` imports with empty modules and records who imported them. */
 export const stubNodeBuiltins = (importers: string[] = []): Plugin => ({
   name: "stub-node-builtins",
@@ -189,7 +199,7 @@ export const openChrome = async (): Promise<ChromeSession> => {
     context, page, profileDirectory, requests, consoleLines, pageErrors,
     close: async () => {
       await context.close();
-      await rm(profileDirectory, { force: true, recursive: true });
+      await removeProfile(profileDirectory);
     }
   };
 };

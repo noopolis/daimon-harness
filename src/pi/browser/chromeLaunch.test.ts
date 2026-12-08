@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
@@ -59,4 +60,5 @@ test("a launched Chrome really runs with the isolation flags on a temp profile",
   } finally {
     await chrome.close();
   }
+  assert.equal(existsSync(chrome.profileDirectory), false, "the temp profile outlived close()");
 });
