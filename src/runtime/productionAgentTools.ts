@@ -12,6 +12,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 
 import type { OrganizationRuntimeAgentConfig, OrganizationRuntimeMcpServer } from "./organizationRuntime.js";
 import { moltnetOperationResult, readMoltnetPages } from "./moltnetMachineRead.js";
+import { moltnetTargetProperties, resolveMoltnetTarget } from "./moltnetTarget.js";
 import { McpToolCallError, MCP_TOOL_RESULT_MAX_BYTES, renderMcpToolResult, replayMcpReceipt, type McpUpstreamResult } from "./mcpToolResult.js";
 import { ensureRuntimeHomeDirectory } from "./runtimeHomeLayout.js";
 import { capToolResult, resolveExemptToolNames, resolveToolResultMaxBytes, TOOL_OUTPUT_DIRECTORY_NAME } from "./toolResultSpill.js";
@@ -123,18 +124,15 @@ async function mcpTools(agent: OrganizationRuntimeAgentConfig, server: Organizat
 function moltnetReadTool(agent: OrganizationRuntimeAgentConfig): ToolDefinition {
   return {
     name: "moltnet_read", label: "Read a scoped Moltnet room or DM", description: "Read recent messages from one room or DM declared for this agent.",
-    parameters: { type: "object", additionalProperties: false, required: ["network", "target"], properties: { network: { type: "string" }, target: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 100 }, before: { type: "string" }, after: { type: "string" } } },
+    parameters: { type: "object", additionalProperties: false, required: ["target"], properties: { ...moltnetTargetProperties(agent.moltnet!.networks), limit: { type: "integer", minimum: 1, maximum: 100 }, before: { type: "string" }, after: { type: "string" } } },
     async execute(_id, params) {
-      const input = params as { network: string; target: string; limit?: number; before?: string; after?: string };
-      const network = agent.moltnet!.networks.find((entry) => entry.id === input.network);
-      if (network === undefined) throw new Error("Moltnet action exceeds declared scope");
-      const [kind, target] = input.target.split(":", 2);
-      if ((kind === "room" && !network.rooms.includes(target ?? "")) || (kind === "dm" && !network.dms) || !target || !["room", "dm"].includes(kind ?? "")) throw new Error("Moltnet target is not declared");
+      const input = params as { network?: string; target: string; limit?: number; before?: string; after?: string };
+      const { network, kind, id: target } = resolveMoltnetTarget(agent.moltnet!.networks, input);
       const read = await readMoltnetPages({
         requested: input.limit ?? 20, maxBytes: MAX_RESULT,
         ...(input.before === undefined ? {} : { before: input.before }),
         ...(input.after === undefined ? {} : { after: input.after }),
-        fetch: (request) => moltnetReadPage(agent, input.network, kind!, target, request)
+        fetch: (request) => moltnetReadPage(agent, network.id, kind, target, request)
       });
       const payload = {
         target: read.target ?? { kind, id: target },
@@ -175,17 +173,17 @@ async function moltnetReadPage(agent: OrganizationRuntimeAgentConfig, networkId:
 function moltnetTool(agent: OrganizationRuntimeAgentConfig, wakeContext: PiWakeEnvironmentContextRef): ToolDefinition {
   return {
     name: "moltnet_send", label: "Send a scoped Moltnet message", description: "Send to one room or DM declared for this agent.",
-    parameters: { type: "object", additionalProperties: false, required: ["network", "target", "text"], properties: { network: { type: "string" }, target: { type: "string" }, text: { type: "string", minLength: 1, maxLength: 2048 } } },
+    parameters: { type: "object", additionalProperties: false, required: ["target", "text"], properties: { ...moltnetTargetProperties(agent.moltnet!.networks), text: { type: "string", minLength: 1, maxLength: 2048 } } },
     async execute(_id, params) {
-      const input = params as { network: string; target: string; text: string }; const network = agent.moltnet!.networks.find((entry) => entry.id === input.network);
-      if (network === undefined || Buffer.byteLength(input.text) > 2_048) throw new Error("Moltnet action exceeds declared scope");
-      const [kind, target] = input.target.split(":", 2); if ((kind === "room" && !network.rooms.includes(target ?? "")) || (kind === "dm" && !network.dms) || !target || !["room", "dm"].includes(kind ?? "")) throw new Error("Moltnet target is not declared");
+      const input = params as { network?: string; target: string; text: string };
+      if (Buffer.byteLength(input.text) > 2_048) throw new Error("Moltnet action exceeds declared scope");
+      const { network, kind, id: target, address } = resolveMoltnetTarget(agent.moltnet!.networks, input);
       if (!wakeContext.current) throw new Error("Moltnet send requires an active wake");
-      const deliveryId = `${DAIMON_ACTION_ID_PREFIX}${createHash("sha256").update(JSON.stringify([wakeContext.current, agent.id, input.network, input.target, input.text])).digest("hex")}`;
+      const deliveryId = `${DAIMON_ACTION_ID_PREFIX}${createHash("sha256").update(JSON.stringify([wakeContext.current, agent.id, network.id, address, input.text])).digest("hex")}`;
       const prior = await priorReceipt(agent, deliveryId); if (prior !== undefined) { wakeContext.spokeFor = wakeContext.current; const visible = typeof prior.at === "string" ? { ...prior, at: taskClockTimestamp(prior.at) } : prior; return { content: [{ type: "text", text: JSON.stringify(visible) }], details: visible }; }
-      const response = await machine(agent.moltnet!.cliPath, agent.moltnet!.configPath, input.network, { version: "moltnet.machine.v1", correlation_id: deliveryId, operation: "send_nudge", send_nudge: { delivery_id: deliveryId, target: { kind, id: target }, body: input.text } });
+      const response = await machine(agent.moltnet!.cliPath, agent.moltnet!.configPath, network.id, { version: "moltnet.machine.v1", correlation_id: deliveryId, operation: "send_nudge", send_nudge: { delivery_id: deliveryId, target: { kind, id: target }, body: input.text } });
       const result = moltnetOperationResult(response, "send_nudge", "send") as { accepted?: boolean; message_id?: string } | undefined; if (result?.accepted !== true || typeof result.message_id !== "string") throw new Error("Moltnet send was not accepted");
-      await receipt(agent, { kind: "moltnet", agent_id: agent.id, engine: agent.engine.kind, delivery_id: deliveryId, network: input.network, target: input.target, message_id: result.message_id });
+      await receipt(agent, { kind: "moltnet", agent_id: agent.id, engine: agent.engine.kind, delivery_id: deliveryId, network: network.id, target: address, message_id: result.message_id });
       // An explicit send and the bridge's terminal-text fallback share one
       // publication slot (moltnet AGENTS.md); recording that this wake spoke
       // lets the wake-completion path blank the terminal text so it is not

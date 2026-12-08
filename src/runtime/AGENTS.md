@@ -830,6 +830,11 @@ allowlist. These modules build only into `dist-test-runtime`, never production
 The optional container fixture for that explicit test runtime lives at
 `src/runtime/fixtures/Dockerfile.test-runtime`.
 
+An agent is never told its Moltnet network id, so `moltnet_send` and
+`moltnet_read` must not require it. `moltnetTarget.ts` resolves a room or person
+against the agent's compiled bindings; `network` is only for a target declared on
+more than one, and every refusal names what the agent may use instead.
+
 Every agent-facing tool in `productionAgentTools.ts` must return its payload in
 `details`, not only in `content`. The MCP mount lowers `details` to
 `structuredContent` (`src/mcp/toolServer.ts`) and the engines render that in
