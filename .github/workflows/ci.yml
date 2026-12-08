@@ -49,8 +49,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Chromium for the browser wake test
-        run: npx playwright-core install --with-deps chromium
+      - name: Use the runner's Chrome for the browser wake test
+        run: |
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$chrome" ]; then echo "no Chrome on this runner" >&2; exit 1; fi
+          "$chrome" --version
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
 
       - name: Typecheck
         run: npm run typecheck
