@@ -6,22 +6,39 @@
  * - Pi packages are imported for their values only under `src/pi/`.
  * - Other folders reach core through its barrels.
  * - No circular imports anywhere, type-only ones included.
- * - Layers point down: contracts, core and host; then engines and gateway;
- *   then the pi and runtime adapters.
+ * - The folders under src/ form one ordered stack (LAYERS). A folder imports only
+ *   folders below it, so no two folders can depend on each other.
  *
  * Tests run in Node and may reach internals, so the core and barrel rules
  * skip `*.test.ts` files; the layer rules do too.
  */
 const TEST = "\\.(test|testkit)\\.ts$";
 const CORE = "^src/core/";
-const ADAPTERS = "^src/(pi|runtime)/";
-// Published ./runtime projections that resolve a whole organization config. They
-// live under engines because engine ids may not be named outside it.
-const PROJECTIONS = "^src/engines/(codex/codexSandboxProjection|grok/broker/grokBrokerProjection)\\.ts$";
+// Core and the contracts it builds on must bundle for the browser.
+const BROWSER_SAFE = "^src/(core|contracts)/";
+// Lowest first. A new folder under src/ must take a place here before it may import anything.
+const LAYERS = ["contracts", "host", "engines", "core", "observability", "mcp", "gateway", "pi", "runtime", "examples"];
+const folders = (names) => `^src/(${names.join("|")})/`;
+const layerRules = LAYERS.map((folder, rank) => ({
+  name: `layer-${folder}`,
+  severity: "error",
+  comment: `src/${folder} imports only the folders below it: ${LAYERS.slice(0, rank).join(", ") || "none"}.`,
+  from: { path: folders([folder]), pathNot: TEST },
+  // Nothing imports the package root barrel (src/index.ts) either.
+  to: { path: ["^src/[^/]+$", ...(rank + 1 < LAYERS.length ? [folders(LAYERS.slice(rank + 1))] : [])] }
+}));
 
 /** @type {import("dependency-cruiser").IConfiguration} */
 module.exports = {
   forbidden: [
+    ...layerRules,
+    {
+      name: "layer-unranked-folder",
+      severity: "error",
+      comment: "Add the folder to LAYERS in .dependency-cruiser.cjs.",
+      from: { path: "^src/[^/]+/", pathNot: [folders(LAYERS), TEST] },
+      to: { path: "^src/" }
+    },
     {
       name: "no-circular",
       severity: "error",
@@ -30,40 +47,17 @@ module.exports = {
       to: { circular: true }
     },
     {
-      name: "host-stays-low",
-      severity: "error",
-      comment: "src/host holds the process and file primitives every layer shares. It imports only "
-        + "contracts, core and the engine data tables.",
-      from: { path: "^src/host/", pathNot: TEST },
-      to: { path: "^src/", pathNot: ["^src/(host|core|contracts)/", "^src/engines/(descriptors|turnUsageFields)\\.ts$"] }
-    },
-    {
-      name: "engines-depend-downward",
-      severity: "error",
-      comment: "Engines and the gateway never import the pi or runtime adapters, which resolve engines. "
-        + "Share through src/host, src/contracts or the engine contract files.",
-      from: { path: "^src/(engines|gateway)/", pathNot: [TEST, PROJECTIONS] },
-      to: { path: ADAPTERS }
-    },
-    {
-      name: "projections-read-config-only",
-      severity: "error",
-      comment: "A projection may parse an organization config; it composes everything else from engines.",
-      from: { path: PROJECTIONS },
-      to: { path: ADAPTERS, pathNot: "^src/runtime/organizationRuntime\\.ts$" }
-    },
-    {
       name: "core-no-node-builtins",
       severity: "error",
       comment: "src/core must bundle for the browser: no node:* or other Node built-ins.",
-      from: { path: CORE, pathNot: TEST },
+      from: { path: BROWSER_SAFE, pathNot: TEST },
       to: { dependencyTypes: ["core"] }
     },
     {
       name: "core-no-pi",
       severity: "error",
       comment: "The core contract stays independent of Pi types and values (daimon/AGENTS.md).",
-      from: { path: CORE, pathNot: TEST },
+      from: { path: BROWSER_SAFE, pathNot: TEST },
       to: { path: "^@earendil-works/|node_modules/@earendil-works/" }
     },
     {
@@ -71,18 +65,18 @@ module.exports = {
       severity: "error",
       comment: "src/core imports npm packages for types only; values come in through ports. "
         + "The Mneme root pulls in node:sqlite, the MCP SDK and ajv are Node or CSP bound.",
-      from: { path: CORE, pathNot: TEST },
+      from: { path: BROWSER_SAFE, pathNot: TEST },
       to: { dependencyTypes: ["npm", "npm-dev", "npm-optional", "npm-peer", "npm-no-pkg", "npm-unknown"], dependencyTypesNot: ["type-only", "type-import"] }
     },
     {
       name: "core-no-adapters",
       severity: "error",
-      comment: "src/core may not import src/pi, src/runtime, src/engines or any other adapter folder. "
+      comment: "src/core may import src/contracts and nothing else. "
         + "The one exception is the type-only engine descriptor table behind HarnessModelSpec.",
       from: { path: CORE, pathNot: TEST },
       to: {
         path: "^src/",
-        pathNot: [CORE, "^src/engines/descriptors\\.ts$"]
+        pathNot: [BROWSER_SAFE, "^src/engines/descriptors\\.ts$"]
       }
     },
     {
