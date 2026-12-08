@@ -9,7 +9,8 @@ barrel (`index.ts`, which also re-exports the Pi-free `src/browser`).
   `willRetry: false` so turn traces match Node `AgentSession`.
 - `piBrowserModels.ts` resolves catalog models on the provider allowlist and
   registers their transports on first use. `piBrowserMind.ts` runs them under
-  the run budget and rejects a turn that ended in a provider error.
+  the run budget, rejects a turn that ended in a provider error, and mounts
+  the Mneme memory tools from `../memoryToolSpecs.ts` (shared with Node).
 - `worker.ts` is the dedicated worker entry, `@noopolis/daimon/browser/worker`.
 - No `node:*` imports. `npm run check:deps`, `browserBundle.test.ts` and
   `browserHarness.chrome.test.ts` enforce this.

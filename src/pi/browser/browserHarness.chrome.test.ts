@@ -4,24 +4,28 @@ import { fileURLToPath } from "node:url";
 
 import { CAUSAL_EVENT_VERSION, checkSeqContiguity, parseCausalJsonl, reconcileEvents, type CausalEvent } from "@noopolis/stele";
 
-import { assertKeyOnlyReachedProvider, bundleForBrowser, daimonClient, dumpOriginStorage, openChrome, serveDaimonPage, skipWithoutChrome } from "./chrome.testkit.js";
+import {
+  assertKeyOnlyReachedProvider,
+  bundleForBrowser,
+  daimonClient,
+  dumpOriginStorage,
+  openAiTextStream,
+  openChrome,
+  serveDaimonPage,
+  skipWithoutChrome,
+  STUB_CORS
+} from "./chrome.testkit.js";
 
 const workerEntry = fileURLToPath(new URL("./worker.ts", import.meta.url));
 const indexEntry = fileURLToPath(new URL("./index.ts", import.meta.url));
 /** pi-ai keeps one guarded `require("node:fs")` for Bun; it never runs in a browser. */
 const ALLOWED_NODE_IMPORTER = /node:fs <- .*node_modules\/@earendil-works\/pi-ai\/dist\/utils\/provider-env\.js$/u;
-const FORBIDDEN_INPUT = /src\/(runtime|engines|gateway|observability|mcp|examples)\/|@earendil-works\/pi-coding-agent|@modelcontextprotocol|@noopolis\/mneme|node_modules\/ajv\//u;
+/** CLI-only code, and Mneme's Node side (fs ledger, SQLite index, MCP server, CLI, root barrel). */
+const FORBIDDEN_INPUT = /src\/(runtime|engines|gateway|observability|mcp|examples)\/|@earendil-works\/pi-coding-agent|@modelcontextprotocol|node_modules\/ajv\/|@noopolis\/mneme\/dist\/(index\.js|store\/node\/|store\/sqlite|mcp\/|cli\/)/u;
 
 const KEY = `sk-or-v1-chrome-${"7".repeat(48)}`;
 const RUN_ID = "run-chrome-harness";
 const MODEL = { provider: "openrouter", model: "anthropic/claude-3-haiku" };
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-expose-headers": "*" };
-
-const chunk = (body: Record<string, unknown>) => `data: ${JSON.stringify({ id: "gen-1", object: "chat.completion.chunk", created: 1, model: MODEL.model, ...body })}\n\n`;
-const FAKE_STREAM = chunk({ choices: [{ index: 0, delta: { role: "assistant", content: "acted" }, finish_reason: null }] })
-  + chunk({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }], usage: { prompt_tokens: 120, completion_tokens: 3, total_tokens: 123 } })
-  + "data: [DONE]\n\n";
-
 const wakeEvent = (n: number, text: string) => ({ id: `moltnet:chrome-${n}`, kind: "message", from: "ana", text });
 
 /** The upstream Moltnet `message.accepted` events the three wakes answer. */
@@ -55,10 +59,10 @@ test("headless Chrome runs wakes in a worker: the key only reaches the provider 
       const request = route.request();
       if ((request.postData() ?? "").includes("fail-me")) {
         const sent = (request.headers().authorization ?? "").replace(/^Bearer /u, "");
-        await route.fulfill({ status: 401, headers: CORS, contentType: "application/json", body: JSON.stringify({ error: { message: `Incorrect API key provided: ${sent}`, code: 401 } }) });
+        await route.fulfill({ status: 401, headers: STUB_CORS, contentType: "application/json", body: JSON.stringify({ error: { message: `Incorrect API key provided: ${sent}`, code: 401 } }) });
         return;
       }
-      await route.fulfill({ status: 200, headers: { ...CORS, "content-type": "text/event-stream" }, body: FAKE_STREAM });
+      await route.fulfill({ status: 200, headers: { ...STUB_CORS, "content-type": "text/event-stream" }, body: openAiTextStream("acted") });
     });
     await chrome.page.goto(served.origin);
     const daimon = daimonClient(chrome.page);

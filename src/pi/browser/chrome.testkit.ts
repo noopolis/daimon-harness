@@ -297,3 +297,22 @@ export const assertKeyOnlyReachedProvider = (chrome: ChromeSession, key: string,
   }
   return carried;
 };
+
+/** CORS headers for stubbed provider responses. */
+export const STUB_CORS = Object.freeze({ "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-expose-headers": "*" });
+
+const sseChunk = (body: Record<string, unknown>): string =>
+  `data: ${JSON.stringify({ id: "gen-1", object: "chat.completion.chunk", created: 1, model: "stub", ...body })}\n\n`;
+const STUB_USAGE = { prompt_tokens: 120, completion_tokens: 3, total_tokens: 123 };
+
+/** An OpenAI-compatible chat completions stream that replies with `text`. */
+export const openAiTextStream = (text: string): string =>
+  sseChunk({ choices: [{ index: 0, delta: { role: "assistant", content: text }, finish_reason: null }] })
+  + sseChunk({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }], usage: STUB_USAGE })
+  + "data: [DONE]\n\n";
+
+/** An OpenAI-compatible chat completions stream that calls one tool. */
+export const openAiToolCallStream = (name: string, args: Record<string, unknown>): string =>
+  sseChunk({ choices: [{ index: 0, delta: { role: "assistant", tool_calls: [{ index: 0, id: `call_${name}`, type: "function", function: { name, arguments: JSON.stringify(args) } }] }, finish_reason: null }] })
+  + sseChunk({ choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }], usage: STUB_USAGE })
+  + "data: [DONE]\n\n";
