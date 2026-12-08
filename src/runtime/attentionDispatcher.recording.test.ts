@@ -8,7 +8,26 @@ import type { OrganizationRuntimeAgentConfig, OrganizationRuntimeHost, Organizat
 import { WakeAcceptanceStore } from "./wakeAcceptanceStore.js";
 import { parseWakeAcceptanceRequest } from "./wakeAcceptanceTypes.js";
 import type { WakeFuse } from "./wakeFuse.js";
+import type { WakeMomentDeadlineClock } from "./wakeMomentIo.js";
 import type { WakeMomentOptions, WakeMomentRow } from "./wakeMomentRecorder.js";
+
+/**
+ * Recording deadlines run on this clock, which moves only when a test advances it.
+ * On real time a loaded runner fired the 150 ms capture deadline before the
+ * capture reached the stall under test, and the 1 s finalization deadline
+ * before a row was written.
+ */
+function manualDeadlines(): { clock: WakeMomentDeadlineClock; advance: (milliseconds: number) => void } {
+  let now = 0;
+  const timers = new Set<{ at: number; fire: () => void }>();
+  return {
+    clock: { now: () => now, setTimer: (fire, milliseconds) => { const timer = { at: now + milliseconds, fire }; timers.add(timer); return () => { timers.delete(timer); }; } },
+    advance: (milliseconds) => {
+      now += milliseconds;
+      for (const timer of [...timers]) if (timer.at <= now) { timers.delete(timer); timer.fire(); }
+    }
+  };
+}
 
 async function fixture(t: test.TestContext, attention: boolean, recording: boolean, recordingOptionsForTest?: WakeMomentOptions, keepMs = 2592000000) {
   const root = await mkdtemp(path.join(await realpath(os.tmpdir()), "wake-dispatch-recording-"));
@@ -18,12 +37,13 @@ async function fixture(t: test.TestContext, attention: boolean, recording: boole
   await writeFile(path.join(source, "data"), "state before the turn");
   const agent: OrganizationRuntimeAgentConfig = { id: "agent", name: "Agent", instructions: "Work", workspacePath: "/workspace", runtimeHomePath: "/runtime/home", engine: { kind: "codex" },
     ...(attention ? { attention: {} } : {}), ...(recording ? { recording: { directory, keepMs, snapshots: [{ id: "state", path: source }] } } : {}) };
+  const deadlines = manualDeadlines();
   const store = await WakeAcceptanceStore.open(inbox, { processIdentity: async () => ({ pid: 1, process_start: "test", boot_id: "test", pid_namespace_dev: 1, pid_namespace_ino: 1 }), ownerLiveness: async () => true });
   const requests: OrganizationRuntimeWakeRequest[] = [], failures: unknown[] = [];
   let probe: (request: OrganizationRuntimeWakeRequest) => Promise<void> = async () => {}, admitted = false, allow = true;
   let idle!: () => void;
   const done = new Promise<void>((resolve) => { idle = resolve; });
-  const dispatcher = new AttentionDispatcher({ store, agents: [agent], registry: new Map(), token: "token", onIdle: idle, recordingOptionsForTest,
+  const dispatcher = new AttentionDispatcher({ store, agents: [agent], registry: new Map(), token: "token", onIdle: idle, recordingOptionsForTest: { deadlineClock: deadlines.clock, ...recordingOptionsForTest },
     fuse: { snapshot: async () => ({ state: "available" }), admit: async () => { admitted = allow; return { state: allow ? "admitted" : "blocked" }; } } as unknown as WakeFuse,
     host: { wake: async (request: OrganizationRuntimeWakeRequest) => {
       requests.push(request);
@@ -35,7 +55,7 @@ async function fixture(t: test.TestContext, attention: boolean, recording: boole
   const records = [];
   for (const delivery_id of attention ? ["first", "second"] : ["first"]) records.push((await store.accept(parseWakeAcceptanceRequest({ token: "token", agent_id: agent.id, delivery_id,
     event: { version: "noopolis.daimon.wake.v2", kind: "message", text: "Handle work", occurred_at: new Date().toISOString() } }))).record);
-  return { root, source, directory, dispatcher, requests, records, failures,
+  return { root, source, directory, dispatcher, requests, records, failures, deadlines,
     probe: (callback: typeof probe) => { probe = callback; }, block: () => { allow = false; },
     run: async () => { dispatcher.notify(agent.id, true); await done; assert.deepEqual(failures, []); }
   };
@@ -115,12 +135,12 @@ for (const late of [false, true]) test(`capture deadline releases the turn and s
   let release!: () => void, entered!: () => void;
   const stalled = new Promise<void>((resolve) => { release = resolve; });
   const waiting = new Promise<void>((resolve) => { entered = resolve; });
-  let captureWrites = 0, stalledAt = 0, enteredRead = false;
+  let captureWrites = 0, enteredRead = false;
   const deadline = 150;
   const f = await fixture(t, false, true, { captureDeadlineMs: deadline, probe: async (operation, target) => {
     if (operation === "write" && target?.includes(".partial/")) captureWrites++;
     if (operation === "read" && target?.endsWith("/data")) {
-      enteredRead = true; stalledAt = performance.now(); entered(); await stalled;
+      enteredRead = true; entered(); await stalled;
     }
   } });
   f.probe(async () => {
@@ -128,10 +148,12 @@ for (const late of [false, true]) test(`capture deadline releases the turn and s
     const row: WakeMomentRow = JSON.parse(await readFile(path.join(f.directory, "wake-moments.jsonl"), "utf8"));
     assert.match(row.error!, /capture_deadline_exceeded/); assert.deepEqual(row.snapshots, []);
     assert.deepEqual(await readdir(path.join(f.directory, "snapshots", "state")), []);
-    assert.ok(performance.now() - stalledAt < 1000, "capture must not hold the turn indefinitely");
   });
   const run = f.run();
-  await waiting; await run;
+  await waiting;
+  assert.equal(f.requests.length, 0, "the stalled capture holds the turn until its deadline");
+  f.deadlines.advance(deadline);
+  await run;
   assert.equal(f.requests.length, 1); assert.equal(captureWrites, 0);
   if (late) { release(); await new Promise((resolve) => setTimeout(resolve, 30)); }
   assert.equal(captureWrites, 0, "abandoned capture cannot resume writing alongside cognition");
@@ -145,8 +167,9 @@ test("shutdown during a never-resolving capture settles at its deadline", { time
     if (operation === "read" && target?.endsWith("/data")) { entered(); await new Promise(() => {}); }
   } });
   const run = f.run(); await waiting;
-  const start = performance.now(); await f.dispatcher.stop(); await run;
-  assert.ok(performance.now() - start < 1000);
+  const stopped = f.dispatcher.stop();
+  f.deadlines.advance(150);
+  await stopped; await run;
 });
 
 
