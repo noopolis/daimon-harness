@@ -1,8 +1,12 @@
 const DEFAULT_MAX_BYTES = 16_384;
 
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
 const truncateUtf8 = (value: string, maxBytes: number): string => {
-  if (Buffer.byteLength(value, "utf8") <= maxBytes) return value;
-  let result = Buffer.from(value, "utf8").subarray(0, maxBytes).toString("utf8");
+  const bytes = encoder.encode(value);
+  if (bytes.byteLength <= maxBytes) return value;
+  let result = decoder.decode(bytes.subarray(0, maxBytes));
   while (result.endsWith("\uFFFD")) result = result.slice(0, -1);
   return result;
 };
