@@ -21,7 +21,7 @@ wrapper, the worker entry and the public barrel) lives in `src/pi/browser`.
   Schema validator (no `new Function`). In-page MCP servers connect through
   `in_memory` entries in `inMemoryMcp`, keyed by server name.
 - Wake-scoped tool receipts live in IndexedDB via `indexedDbToolReceiptStore`.
-- `moltnet_send` and `moltnet_read` call a `@noopolis/moltnet-browser`
+- `moltnet_send` and `moltnet_read` call a `@noopolis/moltnet`
   transport supplied by the host (in-memory for sims, HTTP for a node).
 - Tests run in Node beside each file. IndexedDB, OPFS, MCP and Moltnet proofs
   run in headless Chrome via `src/pi/browser/chrome.testkit.ts`.

@@ -1,4 +1,4 @@
-import type { MoltnetTransport } from "@noopolis/moltnet-browser";
+import type { MoltnetTransport } from "@noopolis/moltnet";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 
 import type { HashPort } from "../core/index.js";

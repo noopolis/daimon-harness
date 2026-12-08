@@ -1,4 +1,4 @@
-import { MoltnetError, type MessagePage } from "@noopolis/moltnet-browser";
+import { MoltnetError, type MessagePage } from "@noopolis/moltnet";
 
 import type { ToolSpec } from "../core/index.js";
 

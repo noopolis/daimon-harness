@@ -1,4 +1,4 @@
-import { memoryTransport } from "@noopolis/moltnet-browser";
+import { memoryTransport } from "@noopolis/moltnet";
 
 import { createBrowserAgentTools } from "./agentTools.js";
 import { browserHash } from "./sha256.js";
