@@ -29,6 +29,14 @@
     "./core": {
       "types": "./dist/core/index.d.ts",
       "import": "./dist/core/index.js"
+    },
+    "./browser": {
+      "types": "./dist/pi/browser/index.d.ts",
+      "import": "./dist/pi/browser/index.js"
+    },
+    "./browser/worker": {
+      "types": "./dist/pi/browser/worker.d.ts",
+      "import": "./dist/pi/browser/worker.js"
     }
   },
   "files": [
