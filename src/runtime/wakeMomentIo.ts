@@ -10,6 +10,13 @@ export class WakeMomentFault extends Error {
 /** Internal fault-injection seam, never configuration or a public runtime export. */
 export type WakeMomentIoProbe = (operation: string, target?: string, entries?: number) => void | Promise<void>;
 
+/** Internal seam: the clock a deadline is measured and fired on. Production uses real time. */
+export type WakeMomentDeadlineClock = Readonly<{ now: () => number; setTimer: (fire: () => void, milliseconds: number) => () => void }>;
+const realTime: WakeMomentDeadlineClock = {
+  now: () => performance.now(),
+  setTimer: (fire, milliseconds) => { const timer = setTimeout(fire, milliseconds); return () => clearTimeout(timer); }
+};
+
 /** Every filesystem call checks cancellation before issuing I/O and after it settles. */
 export class WakeMomentIo {
   readonly fs: typeof fs;
@@ -17,7 +24,7 @@ export class WakeMomentIo {
   private aborted = false;
   private expires = Infinity;
 
-  constructor(private readonly probe?: WakeMomentIoProbe) {
+  constructor(private readonly probe?: WakeMomentIoProbe, private readonly clock: WakeMomentDeadlineClock = realTime) {
     this.fs = new Proxy(fs, {
       get: (target, key) => {
         const method = Reflect.get(target, key);
@@ -34,7 +41,7 @@ export class WakeMomentIo {
   }
 
   check(): void {
-    if (this.aborted || performance.now() >= this.expires) {
+    if (this.aborted || this.clock.now() >= this.expires) {
       this.aborted = true;
       throw new WakeMomentFault("capture_deadline_exceeded");
     }
@@ -61,16 +68,16 @@ export class WakeMomentIo {
   }
 
   async bounded<T>(milliseconds: number, action: () => Promise<T>): Promise<T> {
-    this.expires = performance.now() + milliseconds;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    this.expires = this.clock.now() + milliseconds;
+    let cancel: (() => void) | undefined;
     const deadline = new Promise<never>((_resolve, reject) => {
-      timer = setTimeout(() => {
+      cancel = this.clock.setTimer(() => {
         this.aborted = true;
         reject(new WakeMomentFault("capture_deadline_exceeded"));
       }, milliseconds);
     });
     try { return await Promise.race([action(), deadline]); }
-    finally { clearTimeout(timer); this.aborted = true; }
+    finally { cancel?.(); this.aborted = true; }
   }
 
   private handle(handle: FileHandle, target: string): FileHandle {

@@ -2,7 +2,7 @@ import { WAKE_MOMENTS } from "../contracts/wakeMomentContract.js";
 import type { OrganizationRuntimeAgentConfig } from "./organizationRuntime.js";
 import type { StoredWakeAcceptanceRecord } from "./wakeAcceptanceRecord.js";
 import { cleanMomentPaths, pinMomentStore, wakeMomentFailure, type MomentStore } from "./wakeMomentFs.js";
-import { WakeMomentIo, type WakeMomentIoProbe } from "./wakeMomentIo.js";
+import { WakeMomentIo, type WakeMomentDeadlineClock, type WakeMomentIoProbe } from "./wakeMomentIo.js";
 import { captureWakeSnapshot, type WakeSnapshot } from "./wakeMomentSnapshot.js";
 import { appendWakeMomentRow } from "./wakeMomentRows.js";
 import { pruneWakeMoments } from "./wakeMomentRetention.js";
@@ -19,13 +19,14 @@ export type WakeMomentRow = {
 export type WakeMomentOptions = {
   now?: () => number; captureDeadlineMs?: number; finalizationDeadlineMs?: number;
   maxManifestBytes?: number; probe?: WakeMomentIoProbe; verifyStore?: () => Promise<void>;
+  deadlineClock?: WakeMomentDeadlineClock;
 };
 
 /** Advisory, per attempt, and completely inert for an agent without recording. */
 export async function recordWakeMoment(agent: OrganizationRuntimeAgentConfig, executionId: string, records: readonly StoredWakeAcceptanceRecord[], options: WakeMomentOptions = {}): Promise<void> {
   const recording = agent.recording;
   if (!recording) return;
-  const now = options.now ?? Date.now, io = new WakeMomentIo(options.probe), cleanup = new Set<string>();
+  const now = options.now ?? Date.now, io = new WakeMomentIo(options.probe, options.deadlineClock), cleanup = new Set<string>();
   const errors: string[] = [];
   let store: MomentStore | undefined, row: WakeMomentRow | undefined;
   try {
@@ -52,7 +53,7 @@ export async function recordWakeMoment(agent: OrganizationRuntimeAgentConfig, ex
     });
   } catch (error) { errors.push(wakeMomentFailure(error)); }
   // Capture is fenced before the row or cognition: late I/O completions cannot issue another write.
-  const finalizer = new WakeMomentIo(options.probe);
+  const finalizer = new WakeMomentIo(options.probe, options.deadlineClock);
   try {
     await finalizer.bounded(options.finalizationDeadlineMs ?? WAKE_MOMENTS.finalizationDeadlineMs, async () => {
       if (!store || !row) { logFailure(errors.join("; ")); return; }

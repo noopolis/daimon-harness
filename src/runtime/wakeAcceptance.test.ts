@@ -335,7 +335,12 @@ test("a held per-agent head blocks later delivery on a replacement host", async 
 test("held head automatically retries at claim expiry with its stable wake id", async () => {
   const root = await privateRoot();
   try {
-    const setup = await WakeAcceptanceStore.open(root, { ...testStoreOptions, claimTtlMs: 250 });
+    // Leases run on a clock only this test moves. On real time the short lease
+    // that lets the dead host's claim expire also bounded the replacement's own
+    // turn, and a loaded runner starved its heartbeat until that claim was lost.
+    let now = Date.now();
+    const storeOptions = { ...testStoreOptions, claimTtlMs: 250, nowForTest: () => now };
+    const setup = await WakeAcceptanceStore.open(root, storeOptions);
     const head = await setup.accept(parseWakeAcceptanceRequest(request("post-engine-pre-receipt")));
     await setup.accept(parseWakeAcceptanceRequest(request("blocked-later")));
     const claim = await setup.acquireClaim(head.record.acceptance_id, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
@@ -343,12 +348,14 @@ test("held head automatically retries at claim expiry with its stable wake id", 
     await setup.transitionClaimed(head.record.acceptance_id, claim.claim, "running");
     await setup.close();
     const core = new FakeCoreHost();
-    const replacement = createOrganizationRuntimeControlHostWithCoreForTest(config, core, { acceptanceStorePath: root, controlToken: token, storeOptions: { ...testStoreOptions, claimTtlMs: 250 } });
+    const replacement = createOrganizationRuntimeControlHostWithCoreForTest(config, core, { acceptanceStorePath: root, controlToken: token, storeOptions });
     await replacement.start();
-    await waitFor(() => core.wakes.length === 1);
+    assert.equal(core.wakes.length, 0, "the head stays held while the dead host's claim is live");
+    now += 250;
+    await core.waitForWakes(1);
     assert.equal(core.wakes[0]?.event.id, "post-engine-pre-receipt");
     core.release();
-    await waitFor(() => core.wakes.length === 2);
+    await core.waitForWakes(2);
     assert.equal(core.wakes[1]?.event.id, "blocked-later");
     core.release(); await replacement.stop();
   } finally { await rm(root, { recursive: true, force: true }); }

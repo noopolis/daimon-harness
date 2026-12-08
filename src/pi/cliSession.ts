@@ -202,14 +202,16 @@ class CliSession implements PiSessionLike {
       this.ensureLive();
       await this.options.verifyRuntimePaths?.();
       await this.options.verifyExecutable?.();
-      child = spawnEngine(this.options, `${this.options.identityPrompt ?? ""}${text}`, this.input, mount?.endpoint, this.wakeId);
-      this.activeChild = child;
-      // Attach terminal listeners synchronously. A fast local sentinel may
-      // exit before an asynchronous post-spawn authority recheck completes.
-      // The engine's whole stderr goes to the runtime's own log; a failure's error carries only an excerpt.
       // The engine's whole stdout stays in its runtime home; what the decoder retains is bounded and reshaped.
+      // Opened before the spawn: nothing may be awaited between spawning and listening.
       stdoutRecord = await openEngineOutputRecord(this.input.runtimeHomePath, this.options.engine, this.wakeId, secretValues);
       const record = stdoutRecord;
+      this.ensureLive();
+      child = spawnEngine(this.options, `${this.options.identityPrompt ?? ""}${text}`, this.input, mount?.endpoint, this.wakeId);
+      this.activeChild = child;
+      // Attach terminal listeners synchronously. A fast engine can exit within
+      // any await here, and its `close` would pass unheard until the deadline.
+      // The engine's whole stderr goes to the runtime's own log; a failure's error carries only an excerpt.
       const stderrLog = createCliStderrLog(`engine=${this.options.engine} wake=${this.wakeId ?? "none"}`, secretValues);
       const outputPromise = readChild(child, deadline === undefined ? undefined : Math.max(1, deadline - Date.now()), secretValues, {
         ...handler.childReadOptions(this.options),
