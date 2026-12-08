@@ -89,7 +89,7 @@ one request may overshoot a token or cost ceiling; the next one is refused.
 - `export` returns Mneme's causal ledger (`memory/causal.jsonl`) as
   `memoryLedger`; it reconciles through Stele with the Daimon ledger.
 - Until Mneme PR 9 is released, Daimon installs Mneme from
-  `vendor/noopolis-mneme-0.1.3-af06471.tgz`, packed from that PR's head.
+  `vendor/noopolis-mneme-0.1.3-ce2e90f.tgz`, packed from that PR's head.
   Swap it for the npm release before publishing Daimon.
 
 ## Not yet in the browser
