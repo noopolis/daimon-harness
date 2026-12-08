@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { lstat, open, realpath, stat } from "node:fs/promises";
 import path from "node:path";
-import { spawnRealTime as spawn } from "./taskClockProcess.js";
+import { spawnRealTime as spawn } from "../host/taskClockProcess.js";
 import { createHash } from "node:crypto";
 
 import { ENGINE_DESCRIPTORS, type EngineKind, type PortableEngineKind } from "../engines/descriptors.js";

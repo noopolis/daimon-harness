@@ -1,7 +1,7 @@
 import { runAgySubscriptionBootstrap } from "./agySubscriptionBootstrap.js";
 import { AGY_MAX_TOOL_TURNS, resolveEngineWakeLimitOverrides } from "../../pi/cliSession.js";
 import { prepareEngineExecutable, prepareEngineReadiness, verifyAgySubscriptionEnrollment } from "../../runtime/engineReadiness.js";
-import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../../runtime/turnUsageLedger.js";
+import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../../host/turnUsageLedger.js";
 import { bareMountedToolNamingRule, type RuntimeEngineHooks } from "../runtimeHooks.js";
 import { startAgySubscriptionRealm } from "./agySubscriptionRealm.js";
 import { recordAgyTurnRequests } from "./agyTurnRequests.js";

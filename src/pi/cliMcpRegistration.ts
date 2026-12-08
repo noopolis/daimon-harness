@@ -1,7 +1,7 @@
-import { spawnRealTime as spawn, type ChildProcess } from "../runtime/taskClockProcess.js";
+import { spawnRealTime as spawn, type ChildProcess } from "../host/taskClockProcess.js";
 
 import { readChild } from "./cliChildOutput.js";
-import { terminateChild, trackCliChild } from "./cliProcess.js";
+import { terminateChild, trackCliChild } from "../host/cliProcess.js";
 
 /**
  * Per-wake MCP endpoint registration for the CLI engines that cannot take the

@@ -1,8 +1,8 @@
 import path from "node:path";
-import { ensureRuntimeHomeDirectory } from "../../runtime/runtimeHomeLayout.js";
+import { ensureRuntimeHomeDirectory } from "../../host/runtimeHomeLayout.js";
 import { resolveCodexWakeTimeoutMs, resolveCodexWakeTokenCeiling } from "../../pi/cliSession.js";
 import { prepareEngineExecutable } from "../../runtime/engineReadiness.js";
-import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../../runtime/turnUsageLedger.js";
+import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../../host/turnUsageLedger.js";
 import { recordCodexTurnRequests } from "../../runtime/turnRequestLedger.js";
 import { bareMountedToolNamingRule, type RuntimeEngineHooks } from "../runtimeHooks.js";
 import { assertNoCodexHomeCredential, requireCodexGateway, verifyCodexGateway } from "./gatewayProvider.js";

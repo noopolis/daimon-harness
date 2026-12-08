@@ -1,4 +1,4 @@
-import { spawnRealTime as spawn } from "../../runtime/taskClockProcess.js";
+import { spawnRealTime as spawn } from "../../host/taskClockProcess.js";
 import { cliChildEnvironment } from "../../pi/cliEnvironment.js";
 import type { AuthEngineHooks } from "../authHooks.js";
 

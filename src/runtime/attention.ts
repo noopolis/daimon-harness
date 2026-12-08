@@ -1,5 +1,5 @@
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
-import { readTaskClock, taskClockTimestamp } from "./taskClock.js";
+import { readTaskClock, taskClockTimestamp } from "../host/taskClock.js";
 import type { StoredWakeAcceptanceRecord } from "./wakeAcceptanceRecord.js";
 import { MAX_SELF_CONTINUATION_NOTE_CODEPOINTS, MAX_SELF_CONTINUATIONS, type SelfContinuation } from "./selfContinuation.js";
 

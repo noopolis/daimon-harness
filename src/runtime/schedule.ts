@@ -1,4 +1,4 @@
-import { assertTaskInstant, validTaskInstant } from "./taskClock.js";
+import { assertTaskInstant, validTaskInstant } from "../host/taskClock.js";
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, open, readFile, rename, unlink } from "node:fs/promises";

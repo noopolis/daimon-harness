@@ -1,6 +1,6 @@
-import { spawnRealTime as spawn, type ChildProcess } from "../runtime/taskClockProcess.js";
+import { spawnRealTime as spawn, type ChildProcess } from "../host/taskClockProcess.js";
 import { getEngineHandler } from "../engines/registry.js";
-import { trackCliChild } from "./cliProcess.js";
+import { trackCliChild } from "../host/cliProcess.js";
 import { cliChildEnvironment } from "./cliEnvironment.js";
 import type { CliEngineOptions, CliSessionInput } from "./cliSession.js";
 

@@ -1,13 +1,13 @@
-import { waitForSubscriptionLeaseReady } from "../../runtime/subscriptionLeaseReady.js";
+import { waitForSubscriptionLeaseReady } from "../subscription/subscriptionLeaseReady.js";
 import { constants } from "node:fs";
-import { spawnRealTime as spawn, type ChildProcess } from "../../runtime/taskClockProcess.js";
+import { spawnRealTime as spawn, type ChildProcess } from "../../host/taskClockProcess.js";
 import { chmod, lstat, mkdir, mkdtemp, open, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { terminateChild, trackCliChild } from "../../pi/cliProcess.js";
+import { terminateChild, trackCliChild } from "../../host/cliProcess.js";
 import { AGY_SUBSCRIPTION_REALM } from "../../runtime/contractManifest.js";
-import { createSubscriptionTurnGate } from "../../runtime/subscriptionTurnGate.js";
+import { createSubscriptionTurnGate } from "../subscription/subscriptionTurnGate.js";
 
 const START_TIMEOUT_MS = 5_000;
 

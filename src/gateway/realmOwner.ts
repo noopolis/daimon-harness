@@ -1,4 +1,4 @@
-import type { PortableRealmAuthority } from "../runtime/portableSubscriptionRealmTypes.js";
+import type { PortableRealmAuthority } from "../engines/subscription/portableSubscriptionRealmTypes.js";
 
 /** The realm login cannot buy inference until an operator re-imports it. */
 export class RealmAuthStale extends Error {

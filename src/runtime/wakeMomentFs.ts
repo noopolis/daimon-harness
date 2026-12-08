@@ -3,7 +3,7 @@ import { open, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { WAKE_MOMENTS } from "../contracts/wakeMomentContract.js";
-import { assertNoSymlinkComponents, assertRuntimeDirectory, identity, sameIdentity } from "./physicalReadiness.js";
+import { assertNoSymlinkComponents, assertRuntimeDirectory, identity, sameIdentity } from "../engines/physicalReadiness.js";
 import { WakeMomentFault, WakeMomentIo } from "./wakeMomentIo.js";
 export { WakeMomentFault } from "./wakeMomentIo.js";
 

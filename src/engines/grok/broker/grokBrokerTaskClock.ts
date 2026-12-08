@@ -5,7 +5,7 @@ import { lstat, open, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 
 import { GROK_BROKER_TASK_CLOCK, type GrokWorkerConfigVariant } from "./grokBrokerTaskClockContract.js";
-import { readTaskClock, taskClockChildEnvironment } from "../../../runtime/taskClock.js";
+import { readTaskClock, taskClockChildEnvironment } from "../../../host/taskClock.js";
 import type { GrokBrokerProviderClockObservation } from "./grokBrokerProviderClock.js";
 import { assertGrokWorkerConfigBytes, type GrokWorkerConfigPins } from "./grokWorkerHomeAttestation.js";
 

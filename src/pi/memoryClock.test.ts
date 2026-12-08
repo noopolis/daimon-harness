@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createClockedMemoryRuntime, memoryClockOptions } from "./memoryClock.js";
-import { parseTaskClock } from "../runtime/taskClock.js";
+import { parseTaskClock } from "../host/taskClock.js";
 
 const origin = "2024-02-29T12:00:00+02:00", anchorEpochMs = 1_800_000_000_000;
 const clock = parseTaskClock(JSON.stringify({ version: "noopolis.task-clock.v1", origin, anchorEpochMs }))!;

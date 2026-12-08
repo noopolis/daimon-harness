@@ -2,7 +2,7 @@ import type { CliEngineOptions } from "../pi/cliSession.js";
 import type { PiWakeEnvironmentContextRef } from "../pi/piAgentWakeSupport.js";
 import type { OrganizationRuntimeAgentConfig, OrganizationRuntimeConfig } from "../runtime/organizationRuntime.js";
 import type { EngineReadiness } from "../runtime/engineReadiness.js";
-import type { OrganizationRuntimePathAuthority } from "../runtime/physicalReadiness.js";
+import type { OrganizationRuntimePathAuthority } from "./physicalReadiness.js";
 import type { AgySubscriptionRealm } from "./agy/agySubscriptionRealm.js";
 import type { EngineBrokerControlClient, EngineBrokerTurnClient } from "./grok/broker/engineBrokerControlClient.js";
 

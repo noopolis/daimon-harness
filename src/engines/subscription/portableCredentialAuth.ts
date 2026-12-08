@@ -1,5 +1,5 @@
-import { getEngineHandler } from "../engines/registry.js";
-import type { PortableEngineKind } from "../engines/descriptors.js";
+import { getEngineHandler } from "../registry.js";
+import type { PortableEngineKind } from "../descriptors.js";
 
 export type PortableCredentialKind = PortableEngineKind;
 

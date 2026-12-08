@@ -4,9 +4,9 @@ import { constants } from "node:fs";
 import { mkdtemp, open, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { spawnRealTime as spawn } from "../runtime/taskClockProcess.js";
+import { spawnRealTime as spawn } from "../host/taskClockProcess.js";
 import { readChild } from "../pi/cliChildOutput.js";
-import { terminateChild, trackCliChild } from "../pi/cliProcess.js";
+import { terminateChild, trackCliChild } from "../host/cliProcess.js";
 import { classifyGrokAuthenticationDiagnostic, GrokSubscriptionAuthenticationRejectedError } from "../engines/grok/broker/grokAuthenticationError.js";
 import { parseGrokAuth, type GrokLogin } from "./grokCredential.js";
 

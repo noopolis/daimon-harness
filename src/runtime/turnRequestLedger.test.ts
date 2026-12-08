@@ -16,7 +16,7 @@ import {
   TURN_REQUEST_LEDGER_PATH_ENV,
   TURN_REQUEST_LEDGER_VERSION
 } from "./turnRequestLedger.js";
-import { TURN_USAGE_ROTATE_BYTES, TURN_USAGE_LEDGER, TURN_USAGE_LEDGER_VERSION } from "./turnUsageLedger.js";
+import { TURN_USAGE_ROTATE_BYTES, TURN_USAGE_LEDGER, TURN_USAGE_LEDGER_VERSION } from "../host/turnUsageLedger.js";
 
 const FIXTURE_THREAD = "01a06f31-0000-7000-8000-000000000001";
 const fixturePath = fileURLToPath(new URL("../engines/codex/fixtures/codex-rollout-token-usage.jsonl", import.meta.url));

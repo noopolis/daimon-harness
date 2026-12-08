@@ -3,7 +3,7 @@ import { renderCodexArgs } from "../../pi/cliEngineSpawn.js";
 import { codexSandboxProtectedPaths, codexSandboxReadablePaths } from "../../runtime/engineDispatcher.js";
 import { engineHomeName, prepareEngineExecutable } from "../../runtime/engineReadiness.js";
 import { parseOrganizationRuntimeConfig } from "../../runtime/organizationRuntime.js";
-import { prepareOrganizationRuntimePaths } from "../../runtime/physicalReadiness.js";
+import { prepareOrganizationRuntimePaths } from "../physicalReadiness.js";
 
 export const CODEX_SANDBOX_PROJECTION_VERSION = "noopolis.daimon.codex-sandbox-projection.v1";
 export type OrganizationCodexSandboxProjection = Readonly<{

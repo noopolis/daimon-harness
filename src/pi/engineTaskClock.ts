@@ -1,6 +1,6 @@
 import { getEngineHandler } from "../engines/registry.js";
 import type { EngineKind } from "../engines/descriptors.js";
-import { readTaskClock } from "../runtime/taskClock.js";
+import { readTaskClock } from "../host/taskClock.js";
 
 export { codexTaskClockArgs } from "../engines/codex/piTaskClock.js";
 

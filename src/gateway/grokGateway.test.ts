@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
 
-import type { PortableRealmAuthority } from "../runtime/portableSubscriptionRealmTypes.js";
+import type { PortableRealmAuthority } from "../engines/subscription/portableSubscriptionRealmTypes.js";
 import { parseGatewayConfig, GATEWAY_CONFIG_VERSION } from "./config.js";
 import { parseGrokAuth, type GrokLogin } from "./grokCredential.js";
 import { createGrokRealmOwner } from "./grokRealmOwner.js";

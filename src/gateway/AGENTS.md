@@ -17,7 +17,7 @@ Rules:
   `GROK_GATEWAY_ROUTES`); anything else is 404. A config may override an upstream only to a loopback URL.
 - Never log a header, body, key or token. Fault lines name an error class only.
 - The key table stores `sha256(key)` only and is compared in constant time.
-- The realm is the existing portable realm (`../runtime/portableSubscriptionRealm.ts`):
+- The realm is the existing portable realm (`../engines/subscription/portableSubscriptionRealm.ts`):
   the gateway holds its exclusive flock for life through `authority`, and every
   write-back is the CLI's own `auth.json` schema (`codexCredential.ts`; the
   Grok file is written back byte for byte).

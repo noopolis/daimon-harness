@@ -6,7 +6,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 
 import { startOrganizationRuntimeEngine } from "../../runtime/engineDispatcher.js";
-import { TURN_USAGE_LEDGER_PATH_ENV, TURN_USAGE_LEDGER_VERSION } from "../../runtime/turnUsageLedger.js";
+import { TURN_USAGE_LEDGER_PATH_ENV, TURN_USAGE_LEDGER_VERSION } from "../../host/turnUsageLedger.js";
 import type { OrganizationRuntimeAgentConfig } from "../../runtime/organizationRuntime.js";
 
 const require_ = createRequire(import.meta.url);

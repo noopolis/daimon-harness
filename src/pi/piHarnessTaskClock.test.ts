@@ -1,5 +1,5 @@
-import { taskClockChildEnvironment } from "../runtime/taskClock.js";
-import { resetTaskClockProcessForTest } from "../runtime/taskClockProcess.js";
+import { taskClockChildEnvironment } from "../host/taskClock.js";
+import { resetTaskClockProcessForTest } from "../host/taskClockProcess.js";
 import assert from "node:assert/strict";
 import { access, mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";

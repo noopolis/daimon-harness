@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { readyTaskClockEnvironment } from "./taskClockProcess.js";
-import { taskClockChildEnvironment } from "./taskClock.js";
+import { readyTaskClockEnvironment } from "../host/taskClockProcess.js";
+import { taskClockChildEnvironment } from "../host/taskClock.js";
 
 const MAX_CONFIG_BYTES = 65_536; const MAX_ACTIONS = 16; const MAX_ARGUMENT_BYTES = 16_384;
 type Server = Readonly<{ id: string; agent_id: string; command: string; args: string[]; tools: string[]; env_names: string[] }>;

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { getEngineHandler } from "../engines/registry.js";
 import type { EngineKind } from "../engines/descriptors.js";
-import { readTaskClock } from "../runtime/taskClock.js";
+import { readTaskClock } from "../host/taskClock.js";
 
 type CliEnvironmentIntent = Readonly<{
   dbusSessionBusAddress?: string;

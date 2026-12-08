@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { appendFile, open, readFile, rename, stat, unlink } from "node:fs/promises";
 import path from "node:path";
-import { ensureRuntimeHomeDirectory } from "../runtime/runtimeHomeLayout.js";
+import { ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 
 /**
  * Daimon's own copy of the `noopolis.causal-event.v1` wire envelope. Field-

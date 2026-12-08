@@ -1,10 +1,10 @@
-import { spawnRealTime as spawn } from "../../runtime/taskClockProcess.js";
+import { spawnRealTime as spawn } from "../../host/taskClockProcess.js";
 
 import { cliChildEnvironment } from "../../pi/cliEnvironment.js";
 import { startAgySubscriptionRealm, type AgySubscriptionRealm } from "./agySubscriptionRealm.js";
 import { prepareEngineExecutable, verifyAgySubscriptionEnrollment } from "../../runtime/engineReadiness.js";
 import type { OrganizationRuntimeConfig } from "../../runtime/organizationRuntime.js";
-import { prepareOrganizationRuntimePaths } from "../../runtime/physicalReadiness.js";
+import { prepareOrganizationRuntimePaths } from "../physicalReadiness.js";
 
 export type AgyBootstrapInvocation = Readonly<{
   args: readonly string[];

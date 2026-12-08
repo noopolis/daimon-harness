@@ -1,6 +1,6 @@
-import { taskClockChildEnvironment } from "../runtime/taskClock.js";
+import { taskClockChildEnvironment } from "../host/taskClock.js";
 import childProcess from "node:child_process";
-import { resetTaskClockProcessForTest } from "../runtime/taskClockProcess.js";
+import { resetTaskClockProcessForTest } from "../host/taskClockProcess.js";
 import assert from "node:assert/strict";
 import { access, mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
@@ -9,7 +9,7 @@ import test, { type TestContext } from "node:test";
 import { cliChildEnvironment } from "./cliEnvironment.js";
 import { PiHarnessAdapter } from "./piHarness.js";
 import { verifyTaskClockProcess, type TaskClockProcessProbe } from "./taskClockProcess.js";
-import { readTaskClock } from "../runtime/taskClock.js";
+import { readTaskClock } from "../host/taskClock.js";
 
 function environment(t: TestContext) {
   resetTaskClockProcessForTest();

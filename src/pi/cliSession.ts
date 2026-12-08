@@ -6,7 +6,7 @@ import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 
 import type { WakeEvent } from "../core/index.js";
 import { redactCredentialError, redactCredentialText } from "../core/index.js";
-import type { TurnUsageOutcome } from "../runtime/turnUsageLedger.js";
+import type { TurnUsageOutcome } from "../host/turnUsageLedger.js";
 import { readChild } from "./cliChildOutput.js";
 import { createCliStderrLog } from "./cliStderrLog.js";
 import { openEngineOutputRecord, type EngineOutputRecord } from "./cliStdoutRecord.js";
@@ -18,10 +18,10 @@ import { createCliTurnMeter, failedTurnOutcome, publishTurnRequests, publishTurn
 import { getEngineHandler } from "../engines/registry.js";
 import type { EngineKind } from "../engines/descriptors.js";
 import type { EngineCliIdentity } from "../engines/piHooks.js";
-import { terminateChild } from "./cliProcess.js";
+import { terminateChild } from "../host/cliProcess.js";
 import type { PiSessionLike } from "./piAgentHandle.js";
 import type { PiSessionFactoryInput } from "./piHarness.js";
-import { ensureRuntimeHome, ensureRuntimeHomeDirectory } from "../runtime/runtimeHomeLayout.js";
+import { ensureRuntimeHome, ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 
 export type CliEngineKind = EngineKind;
 
@@ -115,7 +115,7 @@ const captureCleanup = async (current: unknown, action: () => Promise<void>): Pr
   return current;
 };
 
-export { terminateChild } from "./cliProcess.js";
+export { terminateChild } from "../host/cliProcess.js";
 export { CLI_ENGINE_MAX_DIAGNOSTIC_BYTES, CLI_ENGINE_MAX_OUTPUT_BYTES, readChild } from "./cliChildOutput.js";
 
 

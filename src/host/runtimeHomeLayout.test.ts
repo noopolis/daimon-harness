@@ -153,11 +153,11 @@ test("the private mode is used only where it is also asserted", async () => {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const target = path.join(directory, entry.name);
       if (entry.isDirectory()) { if (entry.name !== "fixtures" && entry.name !== "artifacts") await walk(target); continue; }
-      if (!entry.name.endsWith(".ts") || entry.name.endsWith(".test.ts") || target === "src/runtime/runtimeHomeLayout.ts") continue;
+      if (!entry.name.endsWith(".ts") || entry.name.endsWith(".test.ts") || target === "src/host/runtimeHomeLayout.ts") continue;
       if ((await readFile(target, "utf8")).includes("RUNTIME_HOME_SUBDIRECTORY_MODE")) offenders.push(target);
     }
   };
-  await Promise.all(["src/pi", "src/observability", "src/runtime", "src/mcp", "src/core", "src/engines"].map(walk));
+  await Promise.all(["src/pi", "src/observability", "src/runtime", "src/mcp", "src/core", "src/engines", "src/host"].map(walk));
   assert.deepEqual(offenders, []);
 });
 
@@ -174,7 +174,7 @@ const OUTSIDE_RUNTIME_HOME = [
  * refusing a directory it finds wider rather than correcting it — which closes
  * the same hole the other way and is its own documented contract.
  */
-const MAY_MKDIR_A_RUNTIME_HOME = ["src/runtime/runtimeHomeLayout.ts", "src/pi/wakeAcceptanceFs.ts"];
+const MAY_MKDIR_A_RUNTIME_HOME = ["src/host/runtimeHomeLayout.ts", "src/pi/wakeAcceptanceFs.ts"];
 
 const mkdirCalls = (source: string): string[] => {
   const calls: string[] = [];
@@ -213,6 +213,6 @@ test("no runtime-home directory is created without an explicit private mode, and
       }
     }
   };
-  await Promise.all(["src/pi", "src/observability", "src/runtime", "src/mcp", "src/core", "src/engines"].map(walk));
+  await Promise.all(["src/pi", "src/observability", "src/runtime", "src/mcp", "src/core", "src/engines", "src/host"].map(walk));
   assert.deepEqual(offenders, []);
 });

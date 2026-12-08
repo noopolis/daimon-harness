@@ -1,4 +1,4 @@
-import { spawn, readyTaskClockEnvironment } from "./taskClockProcess.js";
+import { spawn, readyTaskClockEnvironment } from "../host/taskClockProcess.js";
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, open, readdir, rename, unlink } from "node:fs/promises";
@@ -14,10 +14,10 @@ import type { OrganizationRuntimeAgentConfig, OrganizationRuntimeMcpServer } fro
 import { moltnetOperationResult, readMoltnetPages } from "./moltnetMachineRead.js";
 import { moltnetTargetProperties, resolveMoltnetTarget } from "./moltnetTarget.js";
 import { McpToolCallError, MCP_TOOL_RESULT_MAX_BYTES, renderMcpToolResult, replayMcpReceipt, type McpUpstreamResult } from "./mcpToolResult.js";
-import { ensureRuntimeHomeDirectory } from "./runtimeHomeLayout.js";
+import { ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 import { capToolResult, resolveExemptToolNames, resolveToolResultMaxBytes, TOOL_OUTPUT_DIRECTORY_NAME } from "./toolResultSpill.js";
 import { cliChildEnvironment } from "../pi/cliEnvironment.js";
-import { taskClockChildEnvironment, taskClockProcessEnvironment, taskClockTimestamp } from "./taskClock.js";
+import { taskClockChildEnvironment, taskClockProcessEnvironment, taskClockTimestamp } from "../host/taskClock.js";
 import type { PiWakeEnvironmentContextRef } from "../pi/piAgentWakeSupport.js";
 
 const MAX_RESULT = 65_536; const TIMEOUT = 10_000;

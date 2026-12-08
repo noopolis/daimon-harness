@@ -5,7 +5,7 @@ import path from "node:path";
 import type { PiTurnTraceModel } from "./turnTrace.js";
 import { redactTraceText, sanitizeTraceFileId } from "./turnTrace.js";
 import type { PiWorldTurnContext } from "./worldNudge.js";
-import { ensureRuntimeHomeDirectory } from "../runtime/runtimeHomeLayout.js";
+import { ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 
 export const WORLD_TRAJECTORY_SCHEMA = "daimon.world_trajectory.v1" as const;
 

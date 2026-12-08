@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseTaskClock, TASK_CLOCK_VERSION } from "./index.js";
-import { parseTaskClock as implementation, TASK_CLOCK_VERSION as version } from "./taskClock.js";
+import { parseTaskClock as implementation, TASK_CLOCK_VERSION as version } from "../host/taskClock.js";
 
 test("public runtime task-clock exports preserve the existing parser and version", () => {
   assert.equal(parseTaskClock, implementation);

@@ -1,4 +1,4 @@
-import { readyTaskClockEnvironment, resetTaskClockProcessForTest } from "./taskClockProcess.js";
+import { readyTaskClockEnvironment, resetTaskClockProcessForTest } from "../host/taskClockProcess.js";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";

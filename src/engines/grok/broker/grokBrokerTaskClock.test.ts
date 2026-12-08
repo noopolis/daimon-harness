@@ -7,7 +7,7 @@ import path from "node:path";
 import test, { type TestContext } from "node:test";
 import { GROK_BROKER_TASK_CLOCK } from "./grokBrokerTaskClockContract.js";
 import { assertBrokerTaskClockDirectory, brokerProcessClock, prepareBrokerTaskClock, writeBrokerTaskClock } from "./grokBrokerTaskClock.js";
-import { taskClockChildEnvironment } from "../../../runtime/taskClock.js";
+import { taskClockChildEnvironment } from "../../../host/taskClock.js";
 
 async function fixture(t: TestContext) {
   const root = await mkdtemp(path.join(os.tmpdir(), "daimon-broker-clock-"));

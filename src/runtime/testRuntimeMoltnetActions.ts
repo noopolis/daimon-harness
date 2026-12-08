@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 
 import { isCanonicalScheduleDeliveryId } from "./schedule.js";
-import { readyTaskClockEnvironment } from "./taskClockProcess.js";
+import { readyTaskClockEnvironment } from "../host/taskClockProcess.js";
 
 const run = promisify(execFile);
 const MAX_ACTIONS = 16;

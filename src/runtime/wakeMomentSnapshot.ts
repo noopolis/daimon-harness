@@ -3,7 +3,7 @@ import { constants, type BigIntStats } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { WAKE_MOMENTS } from "../contracts/wakeMomentContract.js";
-import { assertNoSymlinkComponents } from "./physicalReadiness.js";
+import { assertNoSymlinkComponents } from "../engines/physicalReadiness.js";
 import { cleanMomentPaths, ensureMomentDirectory, manifestBytes, momentPathExists, openMomentFile, pinMomentStore, readMomentJson, syncMomentDirectory, WakeMomentFault, writeMomentJson, type MomentStore } from "./wakeMomentFs.js";
 
 import { WakeMomentIo } from "./wakeMomentIo.js";

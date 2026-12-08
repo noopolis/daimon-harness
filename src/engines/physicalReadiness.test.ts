@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 
 import { assertRuntimeDirectory, prepareOrganizationRuntimePaths } from "./physicalReadiness.js";
-import type { OrganizationRuntimeAgentConfig } from "./organizationRuntime.js";
+import type { OrganizationRuntimeAgentConfig } from "../runtime/organizationRuntime.js";
 
 const agent = (workspacePath: string, runtimeHomePath: string): OrganizationRuntimeAgentConfig => ({
   id: "agent", name: "Agent", instructions: "Work.", workspacePath, runtimeHomePath, engine: { kind: "codex" }

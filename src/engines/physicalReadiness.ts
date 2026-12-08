@@ -2,10 +2,10 @@ import { constants, type Stats } from "node:fs";
 import { access, lstat, open, realpath } from "node:fs/promises";
 import path from "node:path";
 
-import { engineHandlers, getEngineHandler } from "../engines/registry.js";
+import { engineHandlers, getEngineHandler } from "./registry.js";
 
-import type { OrganizationRuntimeAgentConfig } from "./organizationRuntime.js";
-import { pathsOverlap } from "./organizationRuntimeRecording.js";
+import type { OrganizationRuntimeAgentConfig } from "../runtime/organizationRuntime.js";
+import { pathsOverlap } from "../runtime/organizationRuntimeRecording.js";
 
 type Identity = Readonly<{ dev: number; ino: number; uid: number; mode: number }>;
 /**
