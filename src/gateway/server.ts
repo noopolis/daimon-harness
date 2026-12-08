@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { Socket } from "node:net";
-import { redactCredentialText } from "../core/credentialRedaction.js";
+import { redactCredentialText } from "../core/index.js";
 import { codexGatewayRoute } from "./codexRoute.js";
 import type { CodexRealmOwner } from "./codexRealmOwner.js";
 import { grokGatewayRoute } from "./grokRoute.js";

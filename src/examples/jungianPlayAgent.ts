@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { WakeEvent } from "../core/types.js";
+import type { WakeEvent } from "../core/index.js";
 import { createClockedMemoryRuntime } from "../pi/memoryClock.js";
 import { verifyTaskClockProcess } from "../pi/taskClockProcess.js";
 import type { MemoryRecallAudit, MemoryRuntime } from "@noopolis/mneme";

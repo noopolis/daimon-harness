@@ -3,7 +3,7 @@ import {
   ModelRegistry
 } from "@earendil-works/pi-coding-agent";
 
-import type { HarnessModelSpec } from "../core/types.js";
+import type { HarnessModelSpec } from "../core/index.js";
 
 import { resolvePiHarnessModel } from "./modelConfig.js";
 

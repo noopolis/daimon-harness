@@ -1,4 +1,4 @@
-import { redactCredentialText } from "../core/credentialRedaction.js";
+import { redactCredentialText } from "../core/index.js";
 import {
   WAKE_ACCEPTANCE_VERSION,
   WAKE_RECEIPT_STATUS_VERSION,

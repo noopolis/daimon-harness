@@ -1,4 +1,4 @@
-import { redactCredentialText } from "../core/credentialRedaction.js";
+import { redactCredentialText } from "../core/index.js";
 
 /** A stderr stretch with no line end is written once it reaches this size, so memory stays bounded. */
 export const CLI_STDERR_LOG_MAX_LINE_BYTES = 64 * 1024;

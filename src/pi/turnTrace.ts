@@ -4,8 +4,8 @@ import path from "node:path";
 
 import type { MemoryPrepareTurnResult, MemoryWakeMode } from "@noopolis/mneme";
 
-import type { HarnessModelSpec, WakeEvent } from "../core/types.js";
-import { redactCredentialText } from "../core/credentialRedaction.js";
+import type { HarnessModelSpec, WakeEvent } from "../core/index.js";
+import { redactCredentialText } from "../core/index.js";
 import { ensureRuntimeHomeDirectory } from "../runtime/runtimeHomeLayout.js";
 
 export interface PiTurnTraceModel {
