@@ -9,6 +9,10 @@ deployment. Daimon owns only the per-agent runtime boundary.
 ## Structure
 
 - `docs/` explains the current package surface and runtime behavior.
+- The `src/` folders form one stack, each importing only those below it:
+  contracts, host, engines, core, observability, mcp, gateway, pi, runtime,
+  examples. `LAYERS` in `.dependency-cruiser.cjs` is the source of truth.
+- `src/contracts/` holds pure data and helpers every layer may use.
 - `archive/` preserves historical plans and audits that are no longer current
   operating documentation.
 - `src/core/` defines per-agent harness contracts and the browser-safe turn
@@ -16,6 +20,7 @@ deployment. Daimon owns only the per-agent runtime boundary.
 - `src/pi/` implements the contract using Pi's SDK.
 - `src/engines/` implements each CLI engine behind one handler registry.
 - `src/host/` holds the process and file primitives every layer above shares.
+- `src/gateway/` is the auth gateway that holds subscription logins.
 - `src/observability/` records local agent/org activity traces.
 - `src/runtime/` owns the organization-runtime host and durable control plane.
 - `src/examples/` contains runnable local examples and E2E checks.

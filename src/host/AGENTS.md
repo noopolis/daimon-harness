@@ -2,11 +2,10 @@
 
 The process and file primitives that engines, the gateway and the pi and runtime
 adapters all share: engine child spawn, output bounds and cleanup, the child
-environment, MCP registration, the task clock, runtime-home creation and the
-usage ledgers.
+environment, MCP registration, the auth gateway's agent-side variables, the
+task clock and runtime-home creation.
 
-This is a low layer. It imports only `src/host`, `src/core`, `src/contracts` and
-the engine data tables (`engines/descriptors.ts`, `engines/turnUsageFields.ts`).
+This sits just above `src/contracts` and imports only that and itself.
 Nothing here resolves an engine: a caller passes the engine's own part in (its
 environment variables, its output retention). `npm run check:deps` enforces it.
 

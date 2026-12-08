@@ -12,15 +12,16 @@ fails, in the decoder's own words.
 
 ## Dependency direction
 
-Engines import `src/host`, `src/contracts`, `src/core` and each other's leaf
-files, never `src/pi` or `src/runtime`: those adapters resolve engines through
-`registry.ts`, so an import back up is a cycle. `npm run check:deps` enforces it.
+Engines import `src/host`, `src/contracts` and each other, and nothing else
+under `src/`: not even `src/core`, which sits above engines because it reads
+the descriptor table. An engine states the part of a core shape it needs
+(`EngineModelSelection`, `EngineWakeRef`). `npm run check:deps` enforces it.
 
 - `cliContract.ts` is what a CLI session and an engine agree on.
 - `executableReadiness.ts` pins an executable; the caller passes its auth hooks.
 - `runtimeHomes.ts` and `physicalReadiness.ts` own runtime-home shapes and the
   path authority. The runtime hooks spread the same entries.
+- `runtimeContract/` is the organization-runtime config contract, its parser
+  and the manifest. `ledger/` is the usage and per-request ledgers.
 - `registry.ts` is the only place handlers are composed. An engine's own hook
   files never import it.
-- The two `*Projection.ts` files are the one exception: published `./runtime`
-  functions that parse an organization config, and nothing else upward.
