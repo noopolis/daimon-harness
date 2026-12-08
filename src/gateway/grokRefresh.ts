@@ -5,7 +5,7 @@ import { mkdtemp, open, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawnRealTime as spawn } from "../host/taskClockProcess.js";
-import { readChild } from "../pi/cliChildOutput.js";
+import { readCliChild } from "../host/childOutput.js";
 import { terminateChild, trackCliChild } from "../host/cliProcess.js";
 import { classifyGrokAuthenticationDiagnostic, GrokSubscriptionAuthenticationRejectedError } from "../engines/grok/broker/grokAuthenticationError.js";
 import { parseGrokAuth, type GrokLogin } from "./grokCredential.js";
@@ -25,7 +25,7 @@ export class GrokRefreshRejected extends Error {
  */
 export async function refreshGrokBrokerCredential(command: string, grokHome: string, timeoutMs = 15_000): Promise<void> {
   const child = trackCliChild(spawn(command, ["models"], { detached: process.platform !== "win32", env: { [GROK.homeEnvironment]: grokHome, HOME: grokHome, PATH: process.env.PATH, LANG: "C", LC_ALL: "C", TZ: "UTC" }, stdio: ["ignore", "pipe", "pipe"] }));
-  try { await readChild(child, timeoutMs, [], { failureClassifier: classifyGrokAuthenticationDiagnostic }); }
+  try { await readCliChild(child, timeoutMs, [], { failureClassifier: classifyGrokAuthenticationDiagnostic }); }
   catch (error) { throw error instanceof GrokSubscriptionAuthenticationRejectedError ? new GrokRefreshRejected() : new Error("Grok broker credential refresh failed"); }
   finally { await terminateChild(child).catch(() => undefined); }
 }

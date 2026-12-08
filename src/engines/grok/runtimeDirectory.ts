@@ -1,5 +1,5 @@
 import { GROK_ENGINE_BROKER } from "../../contracts/runtimeContractManifest.js";
-import type { RuntimeDirectoryEntry, RuntimeDirectoryIdentity } from "../runtimeHooks.js";
+import type { EngineRuntimeHome, RuntimeDirectoryEntry, RuntimeDirectoryIdentity } from "../runtimeHomeContract.js";
 
 /** The broker worker may traverse its own runtime home, never list or mutate it. */
 export function assertGrokRuntimeHomeDirectory(entry: RuntimeDirectoryEntry, label: string, runtime: RuntimeDirectoryIdentity): void {
@@ -10,3 +10,8 @@ export function assertGrokRuntimeHomeDirectory(entry: RuntimeDirectoryEntry, lab
     throw new Error(`${label} must be group-owned by the agent's Grok worker group`);
   }
 }
+
+export const grokRuntimeHome = {
+  runtimeHomeShape: "worker-traversable",
+  assertRuntimeHomeDirectory: assertGrokRuntimeHomeDirectory
+} as const satisfies EngineRuntimeHome;

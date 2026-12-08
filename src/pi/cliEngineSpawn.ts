@@ -2,7 +2,7 @@ import { spawnRealTime as spawn, type ChildProcess } from "../host/taskClockProc
 import { getEngineHandler } from "../engines/registry.js";
 import { trackCliChild } from "../host/cliProcess.js";
 import { cliChildEnvironment } from "./cliEnvironment.js";
-import type { CliEngineOptions, CliSessionInput } from "./cliSession.js";
+import type { CliEngineOptions, CliSessionInput } from "../engines/cliContract.js";
 
 export { renderCodexArgs, renderCodexPermissionProfile } from "../engines/codex/piArgs.js";
 export { renderAgyArgs } from "../engines/agy/piArgs.js";

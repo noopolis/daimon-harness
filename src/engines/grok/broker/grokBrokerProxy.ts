@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { redactCredentialText } from "../../../core/index.js";
-import { CLI_ENGINE_MAX_DIAGNOSTIC_BYTES } from "../../../pi/cliChildOutput.js";
+import { CLI_ENGINE_MAX_DIAGNOSTIC_BYTES } from "../../../host/childOutput.js";
 import { EngineBrokerCapabilities } from "./engineBrokerCapabilities.js";
 import { ENGINE_BROKER_AUTH_STALE } from "./engineBrokerProtocol.js";
 import { DEFAULT_GROK_BROKER_MODEL_POLICY, parseGrokBrokerModelPolicy, type GrokBrokerModelPolicy } from "./grokBrokerModelPolicy.js";
@@ -25,8 +25,8 @@ export type GrokBrokerProxyTurn = Readonly<{
   clock?: GrokBrokerProviderClock;
 }>;
 
-export type GrokBrokerCredentialAuthority = Readonly<{ accessToken(forceRefresh: boolean): Promise<string>; refreshAfterRejection?(rejectedTokenDigest:string):Promise<string>; markRejected(rejectedTokenDigest?:string): Promise<void>; isStale?(): boolean }>;
-export type GrokBrokerUpstream = (request: ReturnType<typeof authorizeGrokBrokerProxyRequest>, signal?: AbortSignal) => Promise<Readonly<{ status: number; headers: Readonly<Record<string, string>>; body: Uint8Array }>>;
+import { GrokBrokerProxyRefusal, type GrokBrokerCredentialAuthority, type GrokBrokerUpstream } from "./grokBrokerProxyContract.js";
+export { GrokBrokerProxyRefusal, type GrokBrokerCredentialAuthority, type GrokBrokerUpstream } from "./grokBrokerProxyContract.js";
 
 /**
  * `policy` is the fallback declared model/effort (closed list); a registered
@@ -93,23 +93,6 @@ export function createGrokBrokerProxyHandler(
   };
 }
 
-/**
- * A refusal the caller must not retry.
- *
- * Every internal refusal used to collapse into one bare 503. Grok treats 503 as
- * transient and blind-retries the same request (observed: 14 retries, ~141k
- * estimated tokens, then `exit 1`), so a policy miss burned a turn's budget and
- * reported itself as an engine crash. Policy refusals now answer 400 with a
- * reason, and only genuinely transient faults keep 503.
- */
-export class GrokBrokerProxyRefusal extends Error {
-  /**
-   * `check` names which body-gate check failed and `detail` is the refused
-   * body's content-free shape ({@link grokBrokerProxyBodyShape}); both are for
-   * the broker's stderr line, and `check` also rides the 400 body.
-   */
-  constructor(readonly reason: string, readonly check?: string, readonly detail?: string) { super(`grok broker proxy refused: ${reason}`); }
-}
 
 /** A transport retry's fresh admission that did not admit: its client left, or a limit refused it. */
 class GrokBrokerRetryNotAdmitted extends Error {

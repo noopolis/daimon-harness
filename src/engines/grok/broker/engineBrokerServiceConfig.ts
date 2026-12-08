@@ -3,7 +3,7 @@ import path from "node:path";
 import { DEFAULT_GROK_BROKER_TURN_LIMITS, parseEngineBrokerTurnLimits, type EngineBrokerTurnLimits } from "./engineBrokerTurnAccounting.js";
 import { DEFAULT_GROK_BROKER_MODEL_POLICY, GROK_BROKER_MODELS, GROK_BROKER_REASONING_EFFORTS, type GrokBrokerModelPolicy } from "./grokBrokerModelPolicy.js";
 import { grokWorkerEventsPathFor } from "./grokWorkerSandboxProfile.js";
-import { TURN_REQUEST_LEDGER } from "../../../runtime/turnRequestLedger.js";
+import { TURN_REQUEST_LEDGER } from "../../../host/turnRequestLedger.js";
 import { TURN_USAGE_LEDGER } from "../../../host/turnUsageLedger.js";
 
 export const ENGINE_BROKER_SERVICE_V1 = "noopolis.daimon.engine-broker-service.v1" as const;

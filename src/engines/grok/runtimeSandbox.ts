@@ -1,5 +1,5 @@
-import type { OrganizationRuntimeAgentConfig } from "../../runtime/organizationRuntime.js";
-import { AGY_SUBSCRIPTION_REALM, CODEX_SUBSCRIPTION_REALM, GROK_SUBSCRIPTION_REALM } from "../../runtime/contractManifest.js";
+import type { OrganizationRuntimeAgentConfig } from "../../contracts/organizationRuntimeTypes.js";
+import { AGY_SUBSCRIPTION_REALM, CODEX_SUBSCRIPTION_REALM, GROK_SUBSCRIPTION_REALM } from "../../contracts/runtimeContractManifest.js";
 
 export function grokSandboxProtectedPaths(
   currentAgentId: string,

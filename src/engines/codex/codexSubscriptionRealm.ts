@@ -1,4 +1,4 @@
-import { CODEX_SUBSCRIPTION_REALM } from "../../runtime/contractManifest.js";
+import { CODEX_SUBSCRIPTION_REALM } from "../../contracts/runtimeContractManifest.js";
 import { createPortableSubscriptionRealm } from "../subscription/portableSubscriptionRealm.js";
 export type { PortableSubscriptionRealm as CodexSubscriptionRealm, PortableSubscriptionRealmOptions as CodexSubscriptionRealmOptions } from "../subscription/portableSubscriptionRealmTypes.js";
 

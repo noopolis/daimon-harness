@@ -1,5 +1,5 @@
 import { spawnRealTime as spawn } from "../../host/taskClockProcess.js";
-import { cliChildEnvironment } from "../../pi/cliEnvironment.js";
+import { agyChildEnvironment } from "./cliEnvironment.js";
 import type { AuthEngineHooks } from "../authHooks.js";
 
 export const agyAuthHooks: AuthEngineHooks = {
@@ -18,9 +18,8 @@ export async function verifyAgySubscriptionEnrollment(
   await new Promise<void>((resolve, reject) => {
     const child = spawn(executablePath, ["models"], {
       cwd: runtimeHomePath,
-      env: cliChildEnvironment([], runtimeHomePath, {
+      env: agyChildEnvironment(runtimeHomePath, {
         dbusSessionBusAddress: busAddress,
-        engine: "agy",
         executablePath,
         engineHomePath: runtimeHomePath
       }),

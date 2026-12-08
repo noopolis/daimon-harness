@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { terminateChild, trackCliChild } from "../../host/cliProcess.js";
-import { AGY_SUBSCRIPTION_REALM } from "../../runtime/contractManifest.js";
+import { AGY_SUBSCRIPTION_REALM } from "../../contracts/runtimeContractManifest.js";
 import { createSubscriptionTurnGate } from "../subscription/subscriptionTurnGate.js";
 
 const START_TIMEOUT_MS = 5_000;

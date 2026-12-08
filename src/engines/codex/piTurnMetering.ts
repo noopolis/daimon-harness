@@ -1,4 +1,4 @@
-import { tagCliChildFailure } from "../../pi/cliChildOutput.js";
+import { tagCliChildFailure } from "../../host/childOutput.js";
 import { decodeCodexHeadlessTurn, type CodexHeadlessTurn, type CodexTurnUsage } from "./codexHeadlessResult.js";
 
 /**

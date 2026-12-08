@@ -2,10 +2,11 @@ import { constants, type Stats } from "node:fs";
 import { access, lstat, open, realpath } from "node:fs/promises";
 import path from "node:path";
 
-import { engineHandlers, getEngineHandler } from "./registry.js";
+import { ENGINE_RUNTIME_HOMES } from "./runtimeHomes.js";
 
-import type { OrganizationRuntimeAgentConfig } from "../runtime/organizationRuntime.js";
-import { pathsOverlap } from "../runtime/organizationRuntimeRecording.js";
+import type { OrganizationRuntimeAgentConfig, OrganizationRuntimePathAuthority } from "../contracts/organizationRuntimeTypes.js";
+export type { OrganizationRuntimePathAuthority } from "../contracts/organizationRuntimeTypes.js";
+import { pathsOverlap } from "../host/pathsOverlap.js";
 
 type Identity = Readonly<{ dev: number; ino: number; uid: number; mode: number }>;
 /**
@@ -26,23 +27,9 @@ type Identity = Readonly<{ dev: number; ino: number; uid: number; mode: number }
 type DirectoryShape = "safe" | "private" | "worker-traversable";
 type Directory = { readonly configured: string; readonly real: string; readonly fd: Awaited<ReturnType<typeof open>>; readonly identity: Identity; closed: boolean };
 
-/**
- * Holds identities for caller-created roots. Daimon neither creates nor rolls
- * back these directories: the deployer owns their lifecycle and contents.
- */
-export type OrganizationRuntimePathAuthority = Readonly<{
-  forAgent(agent: OrganizationRuntimeAgentConfig): Readonly<{
-    workspacePath: string;
-    runtimeHomePath: string;
-    verify(): Promise<void>;
-    verifyRecording?(): Promise<void>;
-  }>;
-  close(): Promise<void>;
-}>;
-
 /** Only a brokered Grok agent's home is worker-traversable; every other engine keeps 0700. */
 function runtimeHomeShape(agent: OrganizationRuntimeAgentConfig): DirectoryShape {
-  return getEngineHandler(agent.engine.kind).runtimeHomeShape;
+  return ENGINE_RUNTIME_HOMES[agent.engine.kind].runtimeHomeShape;
 }
 
 export async function prepareOrganizationRuntimePaths(
@@ -173,8 +160,8 @@ export function assertRuntimeDirectory(entry: DirectoryEntry, label: string, sha
   if (entry.uid !== runtime.uid) throw new Error(`${label} must be owned by the runtime user`);
   const permissions = Number(entry.mode) & 0o7777;
   if (shape === "private" && permissions !== 0o700) throw new Error(`${label} must have mode 0700`);
-  for (const handler of engineHandlers()) {
-    if (handler.runtimeHomeShape === shape) handler.assertRuntimeHomeDirectory?.(entry, label, runtime);
+  for (const home of Object.values(ENGINE_RUNTIME_HOMES)) {
+    if (home.runtimeHomeShape === shape) home.assertRuntimeHomeDirectory?.(entry, label, runtime);
   }
   if (shape === "safe" && (permissions & 0o022) !== 0) throw new Error(`${label} must not grant group or other write access`);
 }

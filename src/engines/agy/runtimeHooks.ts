@@ -1,6 +1,9 @@
 import { runAgySubscriptionBootstrap } from "./agySubscriptionBootstrap.js";
-import { AGY_MAX_TOOL_TURNS, resolveEngineWakeLimitOverrides } from "../../pi/cliSession.js";
-import { prepareEngineExecutable, prepareEngineReadiness, verifyAgySubscriptionEnrollment } from "../../runtime/engineReadiness.js";
+import { resolveEngineWakeLimitOverrides } from "../codex/piWakeLimits.js";
+import { prepareEngineExecutable, prepareEngineReadinessWith } from "../executableReadiness.js";
+import { privateRuntimeHome } from "../runtimeHomeContract.js";
+import { agyAuthHooks, verifyAgySubscriptionEnrollment } from "./authHooks.js";
+import { AGY_MAX_TOOL_TURNS } from "./piHooks.js";
 import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../../host/turnUsageLedger.js";
 import { bareMountedToolNamingRule, type RuntimeEngineHooks } from "../runtimeHooks.js";
 import { startAgySubscriptionRealm } from "./agySubscriptionRealm.js";
@@ -17,7 +20,7 @@ export const agyRuntimeHooks: RuntimeEngineHooks = {
     return undefined;
   },
   runCliCommand: runAgySubscriptionBootstrap,
-  runtimeHomeShape: "private",
+  ...privateRuntimeHome,
   hostReadinessOrder: 2,
   async prepareHostReadiness(agents, paths, resources) {
     const agent = agents[0];
@@ -36,7 +39,7 @@ export const agyRuntimeHooks: RuntimeEngineHooks = {
   },
   assertRuntimeLaunch() {},
   async prepareRuntimeReadiness(agent, bus, _broker, credentialRealm) {
-    if (credentialRealm === undefined) return prepareEngineReadiness(agent, agent.runtimeHomePath, bus);
+    if (credentialRealm === undefined) return prepareEngineReadinessWith(agyAuthHooks, agent, agent.runtimeHomePath, bus);
     // Every authentication probe runs in the caller's credential critical section.
     const executable = await prepareEngineExecutable(agent.id, "agy");
     return { executablePath: executable.executablePath, engineHomePath: agent.runtimeHomePath, async verify() {

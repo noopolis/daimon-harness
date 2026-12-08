@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { GROK_BROKER_TASK_CLOCK, type GrokWorkerConfigVariant } from "./grokBrokerTaskClockContract.js";
 import { readTaskClock, taskClockChildEnvironment } from "../../../host/taskClock.js";
-import type { GrokBrokerProviderClockObservation } from "./grokBrokerProviderClock.js";
+import type { GrokBrokerProviderClockObservation } from "./grokBrokerTaskClockContract.js";
 import { assertGrokWorkerConfigBytes, type GrokWorkerConfigPins } from "./grokWorkerHomeAttestation.js";
 
 /** Internal filesystem seam; tests wrap real handles to observe both fsyncs. */

@@ -1,4 +1,4 @@
-import { DAIMON_MCP_SERVER_NAME } from "../../pi/cliMcpRegistration.js";
+import { DAIMON_MCP_SERVER_NAME } from "../../host/mcpRegistration.js";
 
 /**
  * `agy mcp add --type http <name> <url>`.

@@ -1,5 +1,5 @@
 import { ORGANIZATION_RUNTIME_CODEX_REASONING_EFFORTS, ORGANIZATION_RUNTIME_CODEX_WORKSPACE_NO_NETWORK_POLICY } from "./configSchema.js";
-import type { OrganizationRuntimeEngineIntent } from "../../runtime/organizationRuntime.js";
+import type { OrganizationRuntimeEngineIntent } from "../../contracts/organizationRuntimeTypes.js";
 import { parseTurnTimeoutMs, type ConfigEngineHooks, type EngineConfigParsers } from "../configHooks.js";
 
 export const codexConfigHooks: ConfigEngineHooks = {

@@ -2,7 +2,7 @@ import { GROK_BROKER_MODELS } from "./grokWorkerContract.js";
 import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
 import type { EngineBrokerTurnUsage } from "./engineBrokerTurnAccounting.js";
 import type { GrokBrokerModel } from "./grokBrokerModelPolicy.js";
-import { recordLedgerLines } from "../../../runtime/turnRequestLedger.js";
+import { recordLedgerLines } from "../../../host/turnRequestLedger.js";
 
 /**
  * Evaluator inference spend, one row per upstream model request of one grant.

@@ -1,5 +1,5 @@
-import { tagCliChildFailure } from "../../pi/cliChildOutput.js";
-import type { EngineOutputRetention } from "../piHooks.js";
+import { tagCliChildFailure } from "../../host/childOutput.js";
+import type { EngineOutputRetention } from "../../host/childOutput.js";
 
 type JsonRecord = Readonly<Record<string, unknown>>;
 

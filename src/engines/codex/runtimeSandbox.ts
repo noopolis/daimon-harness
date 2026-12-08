@@ -1,7 +1,7 @@
 import path from "node:path";
-import { CODEX_SUBSCRIPTION_REALM } from "../../runtime/contractManifest.js";
-import type { OrganizationRuntimeAgentConfig } from "../../runtime/organizationRuntime.js";
-import { engineAuthFile } from "../../runtime/engineReadiness.js";
+import { CODEX_SUBSCRIPTION_REALM } from "../../contracts/runtimeContractManifest.js";
+import type { OrganizationRuntimeAgentConfig } from "../../contracts/organizationRuntimeTypes.js";
+import { engineAuthFile } from "../executableReadiness.js";
 import { grokSandboxProtectedPaths } from "../grok/runtimeSandbox.js";
 
 export function codexSandboxProtectedPaths(

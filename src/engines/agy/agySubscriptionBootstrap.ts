@@ -1,9 +1,10 @@
 import { spawnRealTime as spawn } from "../../host/taskClockProcess.js";
 
-import { cliChildEnvironment } from "../../pi/cliEnvironment.js";
+import { agyChildEnvironment } from "./cliEnvironment.js";
 import { startAgySubscriptionRealm, type AgySubscriptionRealm } from "./agySubscriptionRealm.js";
-import { prepareEngineExecutable, verifyAgySubscriptionEnrollment } from "../../runtime/engineReadiness.js";
-import type { OrganizationRuntimeConfig } from "../../runtime/organizationRuntime.js";
+import { prepareEngineExecutable } from "../executableReadiness.js";
+import { verifyAgySubscriptionEnrollment } from "./authHooks.js";
+import type { OrganizationRuntimeConfig } from "../../contracts/organizationRuntimeTypes.js";
 import { prepareOrganizationRuntimePaths } from "../physicalReadiness.js";
 
 export type AgyBootstrapInvocation = Readonly<{
@@ -23,9 +24,8 @@ export const createAgyBootstrapInvocation = (input: {
   command: input.executablePath,
   cwd: input.workspacePath,
   env: {
-    ...cliChildEnvironment([], input.runtimeHomePath, {
+    ...agyChildEnvironment(input.runtimeHomePath, {
       dbusSessionBusAddress: input.busAddress,
-      engine: "agy",
       engineHomePath: input.runtimeHomePath,
       executablePath: input.executablePath
     }),
