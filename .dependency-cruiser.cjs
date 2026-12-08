@@ -5,16 +5,19 @@
  *   packages, no Pi, and no imports from the adapter folders.
  * - Pi packages are imported for their values only under `src/pi/`.
  * - Other folders reach core through its barrels.
- * - No circular imports. The cycles that predate these gates (all in the CLI
- *   engine registry: src/engines, src/pi/cli*, src/runtime readiness) are
- *   recorded in .dependency-cruiser-known-violations.json and ignored with
- *   --ignore-known; any new cycle fails. Shrink that file, never grow it.
+ * - No circular imports anywhere, type-only ones included.
+ * - Layers point down: contracts, core and host; then engines and gateway;
+ *   then the pi and runtime adapters.
  *
  * Tests run in Node and may reach internals, so the core and barrel rules
- * skip `*.test.ts` files.
+ * skip `*.test.ts` files; the layer rules do too.
  */
 const TEST = "\\.(test|testkit)\\.ts$";
 const CORE = "^src/core/";
+const ADAPTERS = "^src/(pi|runtime)/";
+// Published ./runtime projections that resolve a whole organization config. They
+// live under engines because engine ids may not be named outside it.
+const PROJECTIONS = "^src/engines/(codex/codexSandboxProjection|grok/broker/grokBrokerProjection)\\.ts$";
 
 /** @type {import("dependency-cruiser").IConfiguration} */
 module.exports = {
@@ -24,7 +27,30 @@ module.exports = {
       severity: "error",
       comment: "Circular imports make load order fragile and block splitting the package.",
       from: {},
-      to: { circular: true, viaOnly: { dependencyTypesNot: ["type-only", "type-import"] } }
+      to: { circular: true }
+    },
+    {
+      name: "host-stays-low",
+      severity: "error",
+      comment: "src/host holds the process and file primitives every layer shares. It imports only "
+        + "contracts, core and the engine data tables.",
+      from: { path: "^src/host/", pathNot: TEST },
+      to: { path: "^src/", pathNot: ["^src/(host|core|contracts)/", "^src/engines/(descriptors|turnUsageFields)\\.ts$"] }
+    },
+    {
+      name: "engines-depend-downward",
+      severity: "error",
+      comment: "Engines and the gateway never import the pi or runtime adapters, which resolve engines. "
+        + "Share through src/host, src/contracts or the engine contract files.",
+      from: { path: "^src/(engines|gateway)/", pathNot: [TEST, PROJECTIONS] },
+      to: { path: ADAPTERS }
+    },
+    {
+      name: "projections-read-config-only",
+      severity: "error",
+      comment: "A projection may parse an organization config; it composes everything else from engines.",
+      from: { path: PROJECTIONS },
+      to: { path: ADAPTERS, pathNot: "^src/runtime/organizationRuntime\\.ts$" }
     },
     {
       name: "core-no-node-builtins",
