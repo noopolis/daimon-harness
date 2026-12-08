@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { recordTurnUsage, TURN_USAGE_LEDGER_VERSION, type TurnUsageOutcome } from "../host/turnUsageLedger.js";
+import { recordTurnUsage, TURN_USAGE_LEDGER_VERSION, type TurnUsageOutcome } from "../engines/ledger/turnUsageLedger.js";
 import { tagCliChildFailure } from "./cliChildOutput.js";
 import { createCliSessionFactory } from "./cliSession.js";
 import { failedTurnOutcome } from "./cliTurnMetering.js";

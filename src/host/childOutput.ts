@@ -2,7 +2,7 @@ import type { ChildProcess } from "node:child_process";
 
 import { redactCredentialText } from "../core/index.js";
 import { headUtf8, tailUtf8 } from "./utf8Window.js";
-import type { TurnUsageFailureReason } from "../host/turnUsageLedger.js";
+import type { TurnUsageFailureReason } from "../engines/ledger/turnUsageLedger.js";
 import { terminateChild, trackCliChild } from "../host/cliProcess.js";
 
 /** Maximum assistant reply bytes retained from stdout. */

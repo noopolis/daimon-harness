@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, open, readFile, rename, unlink } from "node:fs/promises";
 import path from "node:path";
-import { ORGANIZATION_RUNTIME_MAX_AGENTS, ORGANIZATION_RUNTIME_MAX_CONFIG_BYTES } from "../contracts/organizationRuntimeContract.js";
+import { ORGANIZATION_RUNTIME_MAX_AGENTS, ORGANIZATION_RUNTIME_MAX_CONFIG_BYTES } from "../engines/runtimeContract/organizationRuntimeContract.js";
 
 import type { OrganizationRuntimeAgentConfig } from "./organizationRuntime.js";
 

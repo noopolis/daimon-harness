@@ -29,7 +29,7 @@ export { ENGINE_BROKER_SERVICE_V3, engineBrokerRequestLedgerPathFor, engineBroke
 export { TURN_SEAL_LEDGER, TURN_SEAL_LEDGER_VERSION } from "../engines/grok/broker/engineBrokerSealLedger.js";
 export { DEFAULT_GROK_BROKER_TURN_LIMITS, ENGINE_BROKER_LIMIT_REASONS, type EngineBrokerLimitReason, type EngineBrokerTurnAccounting,
   type EngineBrokerTurnLimits, type EngineBrokerTurnUsage } from "../engines/grok/broker/engineBrokerTurnAccounting.js";
-export { dedupeTurnUsageRows } from "../host/turnUsageLedger.js";
+export { dedupeTurnUsageRows } from "../engines/ledger/turnUsageLedger.js";
 export { WakeTransitionLockBlockedError } from "./wakeAcceptanceStore.js";
 export {
   OFFLINE_RECONCILIATION_BLOCKED_CODE,

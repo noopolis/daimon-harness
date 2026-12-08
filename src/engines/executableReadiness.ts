@@ -2,7 +2,7 @@ import { lstat, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 
-import type { OrganizationRuntimeAgentConfig } from "../contracts/organizationRuntimeTypes.js";
+import type { OrganizationRuntimeAgentConfig } from "./runtimeContract/organizationRuntimeTypes.js";
 import { spawnRealTime as spawn } from "../host/taskClockProcess.js";
 import type { AuthEngineHooks } from "./authHooks.js";
 import { ENGINE_DESCRIPTORS, type EngineKind, type PortableEngineKind } from "./descriptors.js";

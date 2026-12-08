@@ -1,4 +1,4 @@
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import { sumEngineBrokerTurnUsage, type EngineBrokerLimitReason, type EngineBrokerTurnLimits, type EngineBrokerTurnUsage } from "./engineBrokerTurnAccounting.js";
 
 /**

@@ -1,4 +1,4 @@
-import type { OrganizationRuntimeAgentConfig } from "../contracts/organizationRuntimeTypes.js";
+import type { OrganizationRuntimeAgentConfig } from "../engines/runtimeContract/organizationRuntimeTypes.js";
 import { prepareEngineReadinessWith, type EngineReadiness } from "../engines/executableReadiness.js";
 import { getEngineHandler } from "../engines/registry.js";
 

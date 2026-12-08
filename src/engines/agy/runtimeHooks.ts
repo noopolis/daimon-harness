@@ -4,7 +4,7 @@ import { prepareEngineExecutable, prepareEngineReadinessWith } from "../executab
 import { privateRuntimeHome } from "../runtimeHomeContract.js";
 import { agyAuthHooks, verifyAgySubscriptionEnrollment } from "./authHooks.js";
 import { AGY_MAX_TOOL_TURNS } from "./piHooks.js";
-import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../../host/turnUsageLedger.js";
+import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../ledger/turnUsageLedger.js";
 import { bareMountedToolNamingRule, type RuntimeEngineHooks } from "../runtimeHooks.js";
 import { startAgySubscriptionRealm } from "./agySubscriptionRealm.js";
 import { recordAgyTurnRequests } from "./agyTurnRequests.js";

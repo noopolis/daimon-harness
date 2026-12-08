@@ -1,4 +1,4 @@
-import { GROK_ENGINE_BROKER } from "../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../runtimeContract/runtimeContractManifest.js";
 import type { EngineRuntimeHome, RuntimeDirectoryEntry, RuntimeDirectoryIdentity } from "../runtimeHomeContract.js";
 
 /** The broker worker may traverse its own runtime home, never list or mutate it. */

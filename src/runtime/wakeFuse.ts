@@ -3,7 +3,7 @@ import { open, readFile, readdir, rename, stat, unlink } from "node:fs/promises"
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 
-import { resolveTurnUsageLedgerPath, TURN_USAGE_LEDGER, TURN_USAGE_MAX_IDENTIFIER_CHARS, TURN_USAGE_ROTATE_BYTES } from "../host/turnUsageLedger.js";
+import { resolveTurnUsageLedgerPath, TURN_USAGE_LEDGER, TURN_USAGE_MAX_IDENTIFIER_CHARS, TURN_USAGE_ROTATE_BYTES } from "../engines/ledger/turnUsageLedger.js";
 import { raised, WakeFuseGrantReader } from "./wakeFuseGrants.js";
 import { ensureUsageLedgerUsable, lines, sumTokens } from "./wakeFuseLedger.js";
 import { isWakeParkRow, parkOf, WakeParkLog, type WakeParkRow } from "./wakeFuseParking.js";

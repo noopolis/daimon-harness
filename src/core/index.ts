@@ -1,5 +1,5 @@
-export * from "./cachedTokenWeight.js";
-export * from "./credentialRedaction.js";
+export * from "../contracts/cachedTokenWeight.js";
+export * from "../contracts/credentialRedaction.js";
 export * from "./ports.js";
 export * from "./sessionSelection.js";
 export * from "./siblingBuildFreshness.js";

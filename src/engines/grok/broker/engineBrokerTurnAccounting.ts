@@ -1,5 +1,5 @@
 import { GROK_BROKER_MODELS } from "./grokWorkerContract.js";
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import type { GrokBrokerModel } from "./grokBrokerModelPolicy.js";
 
 /**

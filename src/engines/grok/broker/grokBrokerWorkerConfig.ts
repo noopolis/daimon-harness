@@ -5,7 +5,7 @@ import path from "node:path";
 import { GROK_BROKER_TASK_CLOCK, type GrokWorkerConfigVariant } from "./grokBrokerTaskClockContract.js";
 import { shellEnvironmentPolicyEntries } from "../../../contracts/shellEnvironmentPolicy.js";
 
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import { DAIMON_GROK_SYSTEM_PROMPT, GROK_WORKER_MAX_TURNS, GROK_WORKER_TOOL_IDS } from "./grokWorkerContract.js";
 import { parseGrokBrokerModelPolicy, type GrokBrokerModelPolicy } from "./grokBrokerModelPolicy.js";
 

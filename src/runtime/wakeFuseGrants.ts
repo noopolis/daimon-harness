@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { open } from "node:fs/promises";
 import path from "node:path";
 
-import { TURN_USAGE_MAX_IDENTIFIER_CHARS } from "../host/turnUsageLedger.js";
+import { TURN_USAGE_MAX_IDENTIFIER_CHARS } from "../engines/ledger/turnUsageLedger.js";
 
 export const WAKE_FUSE_GRANTS_VERSION = "noopolis.daimon.wake-fuse-grants.v1" as const;
 export const WAKE_FUSE_GRANTS_FILE = "grants.json" as const;

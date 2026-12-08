@@ -1,7 +1,7 @@
 import path from "node:path";
-import { WAKE_MOMENTS, type WakeMomentRecording } from "../contracts/wakeMomentContract.js";
-import type { OrganizationRuntimeAgentConfig } from "../contracts/organizationRuntimeTypes.js";
-import { pathsOverlap } from "../host/pathsOverlap.js";
+import { WAKE_MOMENTS, type WakeMomentRecording } from "../../contracts/wakeMomentContract.js";
+import type { OrganizationRuntimeAgentConfig } from "./organizationRuntimeTypes.js";
+import { pathsOverlap } from "../../host/pathsOverlap.js";
 export { pathsOverlap };
 
 /** Receives the parser's already cloned JSON data; no I/O or caller hooks. */

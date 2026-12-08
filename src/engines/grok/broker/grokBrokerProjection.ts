@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { canonicalJson } from "../../../contracts/canonicalJson.js";
 import { DAIMON_GROK_SYSTEM_PROMPT } from "./grokWorkerContract.js";
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import { grokSandboxProtectedPaths } from "../runtimeSandbox.js";
 import { parseEngineBrokerServiceConfig, type EngineBrokerServiceRegistration } from "./engineBrokerServiceConfig.js";
 import { parseEngineBrokerTurnLimits, type EngineBrokerTurnLimits } from "./engineBrokerTurnAccounting.js";

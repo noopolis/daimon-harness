@@ -12,7 +12,7 @@ import { authorizeGrokBrokerProxyRequest, GrokBrokerProxyRequestRejection } from
 import { formatGrokBrokerProxyBodyShape, grokBrokerProxyBodyShape } from "./grokBrokerProxyBodyShape.js";
 import { GROK_SESSION_TITLE_SINK_KEY } from "./grokBrokerWorkerConfig.js";
 import { parseGrokFinalReply, parseGrokResponseToolNames, parseGrokUpstreamUsage, type GrokBrokerTurnMeter } from "./grokBrokerTurnMeter.js";
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import { serveGrokInferenceGrant } from "./grokInferenceProxy.js";
 import type { GrokInferenceGrants } from "./grokInferenceGrants.js";
 import { GrokBrokerProviderClockRefusal, type GrokBrokerProviderClock } from "./grokBrokerProviderClock.js";

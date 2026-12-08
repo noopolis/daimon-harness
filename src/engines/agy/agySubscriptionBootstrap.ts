@@ -4,7 +4,7 @@ import { agyChildEnvironment } from "./cliEnvironment.js";
 import { startAgySubscriptionRealm, type AgySubscriptionRealm } from "./agySubscriptionRealm.js";
 import { prepareEngineExecutable } from "../executableReadiness.js";
 import { verifyAgySubscriptionEnrollment } from "./authHooks.js";
-import type { OrganizationRuntimeConfig } from "../../contracts/organizationRuntimeTypes.js";
+import type { OrganizationRuntimeConfig } from "../runtimeContract/organizationRuntimeTypes.js";
 import { prepareOrganizationRuntimePaths } from "../physicalReadiness.js";
 
 export type AgyBootstrapInvocation = Readonly<{

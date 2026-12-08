@@ -1,4 +1,4 @@
-import type { AgentGateway } from "../../../gateway/agentGateway.js";
+import type { AgentGateway } from "../../../host/agentGateway.js";
 import { ENGINE_DESCRIPTORS } from "../../descriptors.js";
 import { ENGINE_BROKER_AUTH_STALE } from "./engineBrokerProtocol.js";
 import { GrokBrokerProxyRefusal, type GrokBrokerUpstream } from "./grokBrokerProxy.js";

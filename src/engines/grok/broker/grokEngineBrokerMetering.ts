@@ -2,7 +2,7 @@ import type { EngineBrokerRequest, EngineBrokerTerminalResponse } from "./engine
 import type { EngineBrokerTurnRegistry } from "./engineBrokerTurnRegistry.js";
 import { appendBrokerTurnLedger, renderBrokerTurnLedger } from "./grokEngineBrokerLedger.js";
 import type { GrokTurnRequest } from "./turnRequestLedger.js";
-import type { TurnUsageFailureReason } from "../../../host/turnUsageLedger.js";
+import type { TurnUsageFailureReason } from "../../ledger/turnUsageLedger.js";
 
 export type BrokerTurnMetering = Readonly<{
   usageLedgerPath: string;

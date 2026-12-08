@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { WakeEnvironmentContextRef } from "../../core/index.js";
 import { resolveEngineWakeLimitOverrides } from "../codex/piWakeLimits.js";
-import type { OrganizationRuntimeAgentConfig } from "../../contracts/organizationRuntimeTypes.js";
+import type { OrganizationRuntimeAgentConfig } from "../runtimeContract/organizationRuntimeTypes.js";
 import { engineHomeName, prepareEngineExecutable } from "../executableReadiness.js";
 import type { RuntimeEngineHooks } from "../runtimeHooks.js";
 import { EngineBrokerControlClient, type EngineBrokerTurnClient } from "./broker/engineBrokerControlClient.js";

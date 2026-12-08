@@ -3,7 +3,7 @@ import { open } from "node:fs/promises";
 import { startEngineBrokerService } from "./engineBrokerService.js";
 import { parseEngineBrokerServiceConfig } from "./engineBrokerServiceConfig.js";
 import { startGrokEngineBroker } from "./grokEngineBroker.js";
-import { gatewayFromEnvironment } from "../../../gateway/agentGateway.js";
+import { gatewayFromEnvironment } from "../../../host/agentGateway.js";
 
 export { parseEngineBrokerServiceConfig };
 

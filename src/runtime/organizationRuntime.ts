@@ -14,7 +14,7 @@ import {
   ORGANIZATION_RUNTIME_MAX_SCHEDULE_JITTER_SECONDS,
   ORGANIZATION_RUNTIME_V2_VERSION,
   ORGANIZATION_RUNTIME_VERSION
-} from "../contracts/organizationRuntimeContract.js";
+} from "../engines/runtimeContract/organizationRuntimeContract.js";
 
 export {
   ORGANIZATION_RUNTIME_CODEX_REASONING_EFFORTS,
@@ -57,7 +57,7 @@ export type {
   OrganizationRuntimeShutdownCompletion,
   OrganizationRuntimeHost,
   WakeMomentRecording
-} from "../contracts/organizationRuntimeTypes.js";
+} from "../engines/runtimeContract/organizationRuntimeTypes.js";
 
 export {
   isOrganizationRuntimeConfig,
@@ -65,4 +65,4 @@ export {
   parseOrganizationRuntimeWakeRequest,
   validateOrganizationRuntimeConfig,
   wakeTextLimit
-} from "./organizationRuntimeParsing.js";
+} from "../engines/runtimeContract/organizationRuntimeParsing.js";

@@ -1,6 +1,6 @@
-import { ENGINE_IDS } from "../engines/descriptors.js";
-import { getEngineHandler } from "../engines/registry.js";
-import { parseAttention } from "./attention.js";
+import { ENGINE_IDS } from "../descriptors.js";
+import { getEngineHandler } from "../registry.js";
+import { parseAttention } from "../../runtime/attention.js";
 import { isolateRecording, parseRecording } from "./organizationRuntimeRecording.js";
 import {
   ORGANIZATION_RUNTIME_MAX_AGENTS,
@@ -14,7 +14,7 @@ import {
   ORGANIZATION_RUNTIME_MAX_SCHEDULE_JITTER_SECONDS,
   ORGANIZATION_RUNTIME_V2_VERSION,
   ORGANIZATION_RUNTIME_VERSION
-} from "../contracts/organizationRuntimeContract.js";
+} from "./organizationRuntimeContract.js";
 import type {
   OrganizationRuntimeAgentConfig,
   OrganizationRuntimeConfig,
@@ -23,7 +23,7 @@ import type {
   OrganizationRuntimeHostConfig,
   OrganizationRuntimeSchedule,
   OrganizationRuntimeWakeRequest
-} from "../contracts/organizationRuntimeTypes.js";
+} from "./organizationRuntimeTypes.js";
 
 type RecordValue = Record<string, unknown>;
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;

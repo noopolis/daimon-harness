@@ -2,9 +2,9 @@ import { lstat } from "node:fs/promises";
 import path from "node:path";
 import { PORTABLE_AUTH_FILE_NAME } from "../descriptorContracts.js";
 
-import { DAIMON_GATEWAY_KEY_ENV, gatewayFromEnvironment, type AgentGateway } from "../../gateway/agentGateway.js";
+import { DAIMON_GATEWAY_KEY_ENV, gatewayFromEnvironment, type AgentGateway } from "../../host/agentGateway.js";
 
-export { DAIMON_GATEWAY_KEY_ENV, DAIMON_GATEWAY_URL_ENV } from "../../gateway/agentGateway.js";
+export { DAIMON_GATEWAY_KEY_ENV, DAIMON_GATEWAY_URL_ENV } from "../../host/agentGateway.js";
 export const CODEX_GATEWAY_PROVIDER_ID = "daimon_gateway";
 const HEALTH_TIMEOUT_MS = 5_000;
 

@@ -4,8 +4,8 @@ import path from "node:path";
 
 import { ENGINE_RUNTIME_HOMES } from "./runtimeHomes.js";
 
-import type { OrganizationRuntimeAgentConfig, OrganizationRuntimePathAuthority } from "../contracts/organizationRuntimeTypes.js";
-export type { OrganizationRuntimePathAuthority } from "../contracts/organizationRuntimeTypes.js";
+import type { OrganizationRuntimeAgentConfig, OrganizationRuntimePathAuthority } from "./runtimeContract/organizationRuntimeTypes.js";
+export type { OrganizationRuntimePathAuthority } from "./runtimeContract/organizationRuntimeTypes.js";
 import { pathsOverlap } from "../host/pathsOverlap.js";
 
 type Identity = Readonly<{ dev: number; ino: number; uid: number; mode: number }>;

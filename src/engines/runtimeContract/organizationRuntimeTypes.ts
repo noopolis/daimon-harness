@@ -1,9 +1,9 @@
-import type { EngineKind } from "../engines/descriptors.js";
-import type { AttentionConfig } from "./attentionContract.js";
+import type { EngineKind } from "../descriptors.js";
+import type { AttentionConfig } from "../../contracts/attentionContract.js";
 import type { ORGANIZATION_RUNTIME_V2_VERSION, ORGANIZATION_RUNTIME_VERSION } from "./organizationRuntimeContract.js";
-import type { WakeMomentRecording } from "./wakeMomentContract.js";
+import type { WakeMomentRecording } from "../../contracts/wakeMomentContract.js";
 
-export type { WakeMomentRecording } from "./wakeMomentContract.js";
+export type { WakeMomentRecording } from "../../contracts/wakeMomentContract.js";
 
 export type OrganizationRuntimeEngineKind = EngineKind;
 /**

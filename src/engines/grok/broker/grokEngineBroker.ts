@@ -11,7 +11,7 @@ import { GrokBrokerRunBudget } from "./grokBrokerRunBudget.js";
 import { startGrokBrokerProxy } from "./grokBrokerProxy.js";
 import { startEngineBrokerMcpFacade } from "./engineBrokerMcpFacade.js";
 import { createGrokGatewayAuthority, createGrokGatewayUpstream } from "./grokBrokerGateway.js";
-import type { AgentGateway } from "../../../gateway/agentGateway.js";
+import type { AgentGateway } from "../../../host/agentGateway.js";
 import { grokBrokerWorkerConfigPins } from "./grokBrokerWorkerConfig.js";
 import { parseGrokBrokerModelPolicy } from "./grokBrokerModelPolicy.js";
 import {

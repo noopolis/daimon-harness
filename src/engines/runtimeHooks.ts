@@ -1,4 +1,4 @@
-import type { OrganizationRuntimeAgentConfig, OrganizationRuntimeConfig, OrganizationRuntimePathAuthority } from "../contracts/organizationRuntimeTypes.js";
+import type { OrganizationRuntimeAgentConfig, OrganizationRuntimeConfig, OrganizationRuntimePathAuthority } from "./runtimeContract/organizationRuntimeTypes.js";
 import type { WakeEnvironmentContextRef } from "../core/index.js";
 import type { CliEngineOptions } from "./cliContract.js";
 import type { EngineReadiness } from "./executableReadiness.js";

@@ -3,7 +3,7 @@ import { ensureRuntimeHomeDirectory } from "../../host/runtimeHomeLayout.js";
 import { resolveCodexWakeTimeoutMs, resolveCodexWakeTokenCeiling } from "./piWakeLimits.js";
 import { prepareEngineExecutable } from "../executableReadiness.js";
 import { privateRuntimeHome } from "../runtimeHomeContract.js";
-import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../../host/turnUsageLedger.js";
+import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../ledger/turnUsageLedger.js";
 import { recordCodexTurnRequests } from "./turnRequestLedger.js";
 import { bareMountedToolNamingRule, type RuntimeEngineHooks } from "../runtimeHooks.js";
 import { assertNoCodexHomeCredential, requireCodexGateway, verifyCodexGateway } from "./gatewayProvider.js";

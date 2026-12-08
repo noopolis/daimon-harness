@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { canonicalJson } from "../src/contracts/canonicalJson.ts";
-import { RUNTIME_CONTRACT_MANIFEST } from "../src/contracts/runtimeContractManifest.ts";
+import { RUNTIME_CONTRACT_MANIFEST } from "../src/engines/runtimeContract/runtimeContractManifest.ts";
 
 const runtimeDist = fileURLToPath(new URL("../dist/runtime/", import.meta.url));
 const manifestName = "contract-manifest.json";

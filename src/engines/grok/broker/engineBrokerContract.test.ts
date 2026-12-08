@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import { ENGINE_BROKER_VERSION } from "./engineBrokerProtocol.js";
 import { ENGINE_BROKER_SERVICE_V1, ENGINE_BROKER_SERVICE_V2, ENGINE_BROKER_SERVICE_V3 } from "./engineBrokerServiceConfig.js";
 import { ENGINE_BROKER_TURN_RECORD_V1, ENGINE_BROKER_TURN_RECORD_V2 } from "./engineBrokerTurnRegistry.js";

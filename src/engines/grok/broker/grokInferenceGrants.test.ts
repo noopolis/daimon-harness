@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import { EngineBrokerCapabilities } from "./engineBrokerCapabilities.js";
 import { GrokInferenceGrantRefused, GrokInferenceGrants } from "./grokInferenceGrants.js";
 import type { InferenceUsageEntry } from "./inferenceUsageLedger.js";

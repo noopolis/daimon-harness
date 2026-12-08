@@ -1,6 +1,6 @@
-import { ENGINE_DESCRIPTORS, SORTED_ENGINE_IDS } from "../engines/descriptors.js";
-import { WAKE_MOMENTS } from "./wakeMomentContract.js";
-import { OPERATOR_DRAIN, WORK_AVAILABILITY_SCHEMA, WORK_BLOCKED_SCHEMA } from "./attentionContract.js";
+import { ENGINE_DESCRIPTORS, SORTED_ENGINE_IDS } from "../descriptors.js";
+import { WAKE_MOMENTS } from "../../contracts/wakeMomentContract.js";
+import { OPERATOR_DRAIN, WORK_AVAILABILITY_SCHEMA, WORK_BLOCKED_SCHEMA } from "../../contracts/attentionContract.js";
 import {
   ORGANIZATION_RUNTIME_CONFIG_SCHEMA,
   ORGANIZATION_RUNTIME_CONFIG_V2_SCHEMA,

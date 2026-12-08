@@ -1,4 +1,4 @@
-import { GROK_SUBSCRIPTION_REALM } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_SUBSCRIPTION_REALM } from "../../runtimeContract/runtimeContractManifest.js";
 import { createPortableSubscriptionRealm } from "../../subscription/portableSubscriptionRealm.js";
 export type { PortableSubscriptionRealm as GrokSubscriptionRealm, PortableSubscriptionRealmOptions as GrokSubscriptionRealmOptions } from "../../subscription/portableSubscriptionRealmTypes.js";
 

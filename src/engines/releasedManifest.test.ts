@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 
 import { canonicalJson } from "../contracts/canonicalJson.js";
-import { RUNTIME_CONTRACT_MANIFEST } from "../contracts/runtimeContractManifest.js";
+import { RUNTIME_CONTRACT_MANIFEST } from "./runtimeContract/runtimeContractManifest.js";
 
 test("manifest v7 pins the canonical emitted bytes including engine descriptors", () => {
   const bytes = `${canonicalJson(RUNTIME_CONTRACT_MANIFEST)}\n`;

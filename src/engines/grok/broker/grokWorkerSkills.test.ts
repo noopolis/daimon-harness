@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import { GROK_WORKER_SKILLS_LAYOUT, grokWorkerSkillsSha256, parseAgentSkills, renderGrokWorkerSkillsTree, AGENT_SKILLS_BOUNDS } from "./grokWorkerSkills.js";
 
 const skillMd = (name: string, body = "Do the thing.") => `---\nname: ${name}\ndescription: ${name} skill\n---\n\n${body}\n`;

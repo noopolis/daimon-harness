@@ -1,8 +1,8 @@
-import { ORGANIZATION_RUNTIME_CODEX_REASONING_EFFORTS, ORGANIZATION_RUNTIME_CODEX_WORKSPACE_NO_NETWORK_POLICY } from "../engines/codex/configSchema.js";
-import { ENGINE_IDS } from "../engines/descriptors.js";
-import { GROK_CONFIG_CONDITION } from "../engines/grok/configSchema.js";
-import { AGY_CONFIG_CONDITION } from "../engines/agy/configSchema.js";
-import { WAKE_MOMENT_RECORDING_SCHEMA } from "./wakeMomentContract.js";
+import { ORGANIZATION_RUNTIME_CODEX_REASONING_EFFORTS, ORGANIZATION_RUNTIME_CODEX_WORKSPACE_NO_NETWORK_POLICY } from "../codex/configSchema.js";
+import { ENGINE_IDS } from "../descriptors.js";
+import { GROK_CONFIG_CONDITION } from "../grok/configSchema.js";
+import { AGY_CONFIG_CONDITION } from "../agy/configSchema.js";
+import { WAKE_MOMENT_RECORDING_SCHEMA } from "../../contracts/wakeMomentContract.js";
 
 /** The data-only organization-runtime constants shared by product code and artifacts. */
 export const ORGANIZATION_RUNTIME_VERSION = "noopolis.daimon.organization-runtime.v1" as const;
