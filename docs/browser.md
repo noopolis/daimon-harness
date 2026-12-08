@@ -91,9 +91,16 @@ one request may overshoot a token or cost ceiling; the next one is refused.
 - Browser memory needs `@noopolis/mneme` 0.1.4 or later: the browser
   ledgers, the `runId` option and the browser-safe tool input schemas.
 
+## Cognition tools (slice 6)
+
+`createBrowserAgentTools` adds streamable HTTP/SSE/in-memory MCP (allowlist
+mount, IndexedDB receipts) and scoped `moltnet_send` / `moltnet_read` using a
+host-supplied `@noopolis/moltnet` transport (the TypeScript Moltnet client,
+installed from npm).
+
 ## Not yet in the browser
 
-HTTP MCP tools (slice 6), world tools, and Moltnet rooms (slice 7).
+World tools and full Moltnet room wiring (slice 7).
 
 ## Tests
 

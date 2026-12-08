@@ -2,10 +2,10 @@
 
 `src/browser` holds the Pi-free half of `@noopolis/daimon/browser`: the key
 vault, provider allowlist, run budgets, ledger storage, the causal turn
-recorder, Mneme memory wiring (`browserMemory.ts`), the harness adapter and
-the worker protocol. The Pi half (model
-resolution, provider transports, the session wrapper, the worker entry and
-the public barrel) lives in `src/pi/browser`.
+recorder, Mneme memory wiring (`browserMemory.ts`), the harness adapter, the
+worker protocol, and slice-6 cognition tools (`createBrowserAgentTools`, MCP,
+Moltnet). The Pi half (model resolution, provider transports, the session
+wrapper, the worker entry and the public barrel) lives in `src/pi/browser`.
 
 - No `node:*` imports and no Pi values. `npm run check:deps` and
   `src/pi/browser/browserHarness.chrome.test.ts` enforce this.
@@ -17,5 +17,11 @@ the public barrel) lives in `src/pi/browser`.
   recorder writes; keep the parity case in `turnRecorder.test.ts` green.
 - Memory comes from `@noopolis/mneme/browser` and `@noopolis/mneme/core`,
   never the Mneme root (it loads SQLite). Do not reimplement Mneme here.
-- Tests run in Node beside each file. IndexedDB and OPFS run in the headless
-  Chrome test.
+- HTTP and SSE MCP use the MCP SDK fetch transports with the cfworker JSON
+  Schema validator (no `new Function`). In-page MCP servers connect through
+  `in_memory` entries in `inMemoryMcp`, keyed by server name.
+- Wake-scoped tool receipts live in IndexedDB via `indexedDbToolReceiptStore`.
+- `moltnet_send` and `moltnet_read` call a `@noopolis/moltnet`
+  transport supplied by the host (in-memory for sims, HTTP for a node).
+- Tests run in Node beside each file. IndexedDB, OPFS, MCP and Moltnet proofs
+  run in headless Chrome via `src/pi/browser/chrome.testkit.ts`.

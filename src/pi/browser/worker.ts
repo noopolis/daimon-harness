@@ -1,4 +1,4 @@
-import { serveDaimonWorker, type DaimonWorkerScope } from "../../browser/index.js";
+import { serveDaimonWorker, type DaimonWorkerScope } from "../../browser/workerHost.js";
 import { createPiBrowserMind } from "./piBrowserMind.js";
 
 /** Dedicated worker entry, `@noopolis/daimon/browser/worker`: one Pi agent per worker. */

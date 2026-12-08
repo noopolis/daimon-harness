@@ -8,3 +8,4 @@ export * from "./runBudget.js";
 export * from "./sha256.js";
 export * from "./turnRecorder.js";
 export * from "./workerHost.js";
+export * from "./browserEntry.js";

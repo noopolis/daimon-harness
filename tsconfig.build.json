@@ -10,6 +10,10 @@
     "src/engines/grok/broker/native/build.ts",
     "src/engines/grok/broker/native/copyArtifact.ts",
     "src/engines/grok/broker/native/verifyArtifacts.ts",
-    "src/**/*.vitest.ts"
+    "src/**/*.vitest.ts",
+    "src/browser/fixtures/**",
+    "src/browser/chromePage.ts",
+    "src/browser/chromeMcpHarness.ts",
+    "src/browser/chromeMoltnetHarness.ts"
   ]
 }
