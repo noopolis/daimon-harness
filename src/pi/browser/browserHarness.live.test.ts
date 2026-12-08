@@ -24,7 +24,7 @@ const DEFAULT_MODELS: Readonly<Record<string, string>> = {
   xai: "grok-code-fast-1",
   together: "openai/gpt-oss-120b",
   cerebras: "gpt-oss-120b",
-  fireworks: "accounts/fireworks/models/gpt-oss-20b"
+  fireworks: "accounts/fireworks/models/glm-5p2"
 };
 
 const live = process.env.DAIMON_BROWSER_LIVE === "1";
