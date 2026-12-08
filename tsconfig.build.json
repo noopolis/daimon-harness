@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "exclude": [
     "src/**/*.test.ts",
+    "src/**/*.testkit.ts",
     "src/runtime/testRuntimeMoltnetActions.ts",
     "src/runtime/testRuntimeMcpActions.ts",
     "src/runtime/fixtures/testMcpServer.mjs",

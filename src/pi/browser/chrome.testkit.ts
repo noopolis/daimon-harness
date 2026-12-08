@@ -1,0 +1,203 @@
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+
+import { build, type Plugin } from "esbuild";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
+
+/**
+ * Test-only helpers for the headless Chrome tests in this folder. Not part of
+ * the package build (`*.testkit.ts` is excluded like `*.test.ts`).
+ */
+const LOCAL_BROWSERS = [
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser"
+];
+
+/** CHROME_PATH, then Playwright's Chromium, then a browser already on the machine. */
+export const resolveChromeBinary = (): string | undefined => {
+  const fromEnv = process.env.CHROME_PATH;
+  if (fromEnv !== undefined && fromEnv.length > 0) {
+    if (!existsSync(fromEnv)) throw new Error(`CHROME_PATH does not exist: ${fromEnv}`);
+    return fromEnv;
+  }
+  try {
+    const playwright = chromium.executablePath();
+    if (existsSync(playwright)) return playwright;
+  } catch {
+    // Playwright has no browser build for this platform.
+  }
+  for (const candidate of LOCAL_BROWSERS) {
+    if (existsSync(candidate)) return candidate;
+  }
+  for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]) {
+    try {
+      const found = execFileSync("which", [name], { encoding: "utf8" }).trim();
+      if (found.length > 0 && existsSync(found)) return found;
+    } catch {
+      // Not on PATH.
+    }
+  }
+  return undefined;
+};
+
+export const chromeBinary = resolveChromeBinary();
+
+/** Skip reason for Chrome tests on a machine with no browser. CI must have one. */
+export const skipWithoutChrome = chromeBinary === undefined && process.env.CI !== "true"
+  ? "no Chrome or Chromium binary; set CHROME_PATH or run npx playwright-core install chromium"
+  : false;
+
+/** Stubs `node:*` imports with empty modules and records who imported them. */
+export const stubNodeBuiltins = (importers: string[] = []): Plugin => ({
+  name: "stub-node-builtins",
+  setup(builder) {
+    builder.onResolve({ filter: /^node:/ }, (args) => {
+      importers.push(`${args.path} <- ${args.importer}`);
+      return { path: args.path, namespace: "node-stub" };
+    });
+    builder.onLoad({ filter: /.*/, namespace: "node-stub" }, () => ({ contents: "export {}", loader: "js" }));
+  }
+});
+
+export interface BrowserBundle {
+  code: string;
+  inputs: string[];
+  nodeImporters: string[];
+}
+
+export const bundleForBrowser = async (entry: string): Promise<BrowserBundle> => {
+  const nodeImporters: string[] = [];
+  const result = await build({
+    bundle: true,
+    entryPoints: [entry],
+    format: "esm",
+    logLevel: "silent",
+    metafile: true,
+    platform: "browser",
+    plugins: [stubNodeBuiltins(nodeImporters)],
+    target: "es2022",
+    write: false
+  });
+  if (result.errors.length > 0) throw new Error(JSON.stringify(result.errors));
+  return { code: result.outputFiles[0]!.text, inputs: Object.keys(result.metafile.inputs), nodeImporters };
+};
+
+/** A page that spawns Daimon module workers from `/worker.js` and logs every reply. */
+export const DAIMON_PAGE = `<!doctype html><meta charset="utf-8"><title>daimon</title><script>
+const workers = new Map();
+const pending = new Map();
+let next = 0;
+window.daimonReplies = [];
+window.spawnDaimon = (name) => {
+  const worker = new Worker("/worker.js", { type: "module", name });
+  worker.onmessage = (event) => {
+    window.daimonReplies.push(event.data);
+    pending.get(event.data.id)?.(event.data);
+    pending.delete(event.data.id);
+  };
+  worker.onerror = (event) => window.daimonReplies.push({ workerError: String(event.message) });
+  workers.set(name, worker);
+};
+window.callDaimon = (name, request) => new Promise((resolve) => {
+  const id = ++next;
+  pending.set(id, resolve);
+  workers.get(name).postMessage({ ...request, id });
+});
+window.stopDaimon = (name) => { workers.get(name)?.terminate(); workers.delete(name); };
+</script>`;
+
+export interface ServedPage {
+  origin: string;
+  close(): Promise<void>;
+}
+
+/** Serves the Daimon page and a worker bundle on 127.0.0.1, a secure context for OPFS and WebCrypto. */
+export const serveDaimonPage = async (workerCode: string): Promise<ServedPage> => {
+  const server = createServer((request, response) => {
+    if (request.url === "/worker.js") {
+      response.writeHead(200, { "content-type": "text/javascript" });
+      response.end(workerCode);
+      return;
+    }
+    response.writeHead(200, { "content-type": "text/html" });
+    response.end(DAIMON_PAGE);
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  return {
+    origin: `http://127.0.0.1:${port}`,
+    close: () => new Promise((resolve) => server.close(() => resolve()))
+  };
+};
+
+export interface RecordedRequest {
+  url: string;
+  method: string;
+  headers: Record<string, string>;
+  body: string;
+}
+
+export interface ChromeSession {
+  browser: Browser;
+  context: BrowserContext;
+  page: Page;
+  requests: RecordedRequest[];
+  consoleLines: string[];
+  pageErrors: string[];
+}
+
+/** Launches headless Chrome and records every request, console line and page error, workers included. */
+export const openChrome = async (): Promise<ChromeSession> => {
+  if (chromeBinary === undefined) throw new Error("CI has no Chrome binary. Set CHROME_PATH.");
+  const browser = await chromium.launch({ executablePath: chromeBinary, headless: true });
+  const context = await browser.newContext();
+  const requests: RecordedRequest[] = [];
+  const consoleLines: string[] = [];
+  const pageErrors: string[] = [];
+  context.on("request", (request) => {
+    requests.push({ url: request.url(), method: request.method(), headers: request.headers(), body: request.postData() ?? "" });
+  });
+  const page = await context.newPage();
+  page.on("console", (message) => consoleLines.push(message.text()));
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+  page.on("worker", (worker) => worker.on("console", (message) => consoleLines.push(message.text())));
+  return { browser, context, page, requests, consoleLines, pageErrors };
+};
+
+/**
+ * Every IndexedDB record and OPFS file of the page origin, bytes decoded as
+ * text. Plain source, because tsx would inject helpers a page cannot see.
+ */
+const DUMP_ORIGIN_STORAGE = `(async () => {
+  const decode = (value) => {
+    if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) return new TextDecoder().decode(value);
+    if (value instanceof CryptoKey) return "[CryptoKey]";
+    if (Array.isArray(value)) return value.map(decode);
+    if (value !== null && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, decode(entry)]));
+    return value;
+  };
+  const promised = (request) => new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+  const parts = [];
+  for (const info of await indexedDB.databases()) {
+    const database = await promised(indexedDB.open(info.name));
+    for (const store of Array.from(database.objectStoreNames)) {
+      const records = await promised(database.transaction(store).objectStore(store).getAll());
+      parts.push(info.name + "/" + store + ": " + JSON.stringify(decode(records)));
+    }
+    database.close();
+  }
+  const walk = async (directory, prefix) => {
+    for await (const [name, handle] of directory) {
+      if (handle.kind === "directory") await walk(handle, prefix + name + "/");
+      else parts.push("opfs:" + prefix + name + ": " + await (await handle.getFile()).text());
+    }
+  };
+  await walk(await navigator.storage.getDirectory(), "");
+  return parts.join("\\n");
+})()`;
+
+export const dumpOriginStorage = (page: Page): Promise<string> => page.evaluate(DUMP_ORIGIN_STORAGE) as Promise<string>;

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn, execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,48 +7,12 @@ import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { build } from "esbuild";
-import { chromium } from "playwright-core";
+
+import { chromeBinary, skipWithoutChrome, stubNodeBuiltins } from "./chrome.testkit.js";
 
 const sessionEntry = fileURLToPath(new URL("./PiBrowserSession.ts", import.meta.url));
 const wakeEntry = fileURLToPath(new URL("./chromeWake.ts", import.meta.url));
-const LOCAL_BROWSERS = [
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser"
-];
-
-/** CHROME_PATH, then Playwright's Chromium, then a browser already on the machine. */
-const resolveChromeBinary = (): string | undefined => {
-  const fromEnv = process.env.CHROME_PATH;
-  if (fromEnv !== undefined && fromEnv.length > 0) {
-    if (!existsSync(fromEnv)) throw new Error(`CHROME_PATH does not exist: ${fromEnv}`);
-    return fromEnv;
-  }
-  try {
-    const playwright = chromium.executablePath();
-    if (existsSync(playwright)) return playwright;
-  } catch {
-    // Playwright has no browser build for this platform.
-  }
-  for (const candidate of LOCAL_BROWSERS) {
-    if (existsSync(candidate)) return candidate;
-  }
-  for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]) {
-    try {
-      const found = execFileSync("which", [name], { encoding: "utf8" }).trim();
-      if (found.length > 0 && existsSync(found)) return found;
-    } catch {
-      // Not on PATH.
-    }
-  }
-  return undefined;
-};
-
-const chrome = resolveChromeBinary();
-const skipWithoutBrowser = chrome === undefined && process.env.CI !== "true"
-  ? "no Chrome or Chromium binary; set CHROME_PATH or run npx playwright-core install chromium"
-  : false;
+const chrome = chromeBinary;
 
 const assertBrowserBundle = async (entry: string): Promise<string> => {
   const result = await build({
@@ -59,13 +22,7 @@ const assertBrowserBundle = async (entry: string): Promise<string> => {
     logLevel: "silent",
     metafile: true,
     platform: "browser",
-    plugins: [{
-      name: "stub-node-builtins",
-      setup(build) {
-        build.onResolve({ filter: /^node:/ }, (args) => ({ path: args.path, namespace: "node-stub" }));
-        build.onLoad({ filter: /.*/, namespace: "node-stub" }, () => ({ contents: "export {}", loader: "js" }));
-      }
-    }],
+    plugins: [stubNodeBuiltins()],
     target: "es2022",
     write: false
   });
@@ -81,7 +38,7 @@ test("src/pi/browser bundles for the browser with no Node built-ins", async () =
   await assertBrowserBundle(sessionEntry);
 });
 
-test("headless Chrome runs one faux-provider wake and records the trace", { skip: skipWithoutBrowser }, async () => {
+test("headless Chrome runs one faux-provider wake and records the trace", { skip: skipWithoutChrome }, async () => {
   if (chrome === undefined) throw new Error("CI has no Chrome binary. The workflow must run: npx playwright-core install --with-deps chromium");
   const bundled = await build({
     bundle: true,
@@ -91,13 +48,7 @@ test("headless Chrome runs one faux-provider wake and records the trace", { skip
     globalName: "DaimonBrowserWake",
     logLevel: "silent",
     platform: "browser",
-    plugins: [{
-      name: "stub-node-builtins",
-      setup(build) {
-        build.onResolve({ filter: /^node:/ }, (args) => ({ path: args.path, namespace: "node-stub" }));
-        build.onLoad({ filter: /.*/, namespace: "node-stub" }, () => ({ contents: "export {}", loader: "js" }));
-      }
-    }],
+    plugins: [stubNodeBuiltins()],
     target: "es2022",
     write: false
   });

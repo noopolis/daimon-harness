@@ -13,7 +13,7 @@
  * Tests run in Node and may reach internals, so the core and barrel rules
  * skip `*.test.ts` files.
  */
-const TEST = "\\.test\\.ts$";
+const TEST = "\\.(test|testkit)\\.ts$";
 const CORE = "^src/core/";
 
 /** @type {import("dependency-cruiser").IConfiguration} */
