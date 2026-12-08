@@ -343,8 +343,17 @@ the org observer:
 ```bash
 npm test
 npm run typecheck
+npm run check:deps
 npm run build
 ```
+
+`npm run check:deps` runs the dependency-cruiser architecture gates in
+`.dependency-cruiser.cjs`: `src/core` stays browser-safe (no Node built-ins,
+no Pi, no runtime package values, no adapter folders), Pi values stay under
+`src/pi`, other folders import core through its barrel, and no new import
+cycle appears. `src/core/browserBundle.test.ts` bundles `src/core/index.ts`
+with esbuild for the browser platform and runs one turn from the bundle.
+`npm run check` runs typecheck, the gates and the tests together.
 
 These tests do not call a model provider.
 

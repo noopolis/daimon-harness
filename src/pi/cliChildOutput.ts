@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 
-import { redactCredentialText } from "../core/credentialRedaction.js";
+import { redactCredentialText } from "../core/index.js";
 import { headUtf8, tailUtf8 } from "../runtime/toolResultSpill.js";
 import type { TurnUsageFailureReason } from "../runtime/turnUsageLedger.js";
 import type { CodexChildOutputOptions } from "../engines/codex/piOutput.js";

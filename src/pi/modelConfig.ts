@@ -1,7 +1,7 @@
 import { engineHandlers } from "../engines/registry.js";
 import { createHash } from "node:crypto";
 
-import type { HarnessModelSpec } from "../core/types.js";
+import type { HarnessModelSpec } from "../core/index.js";
 
 type PiApi = "anthropic-messages" | "openai-completions";
 

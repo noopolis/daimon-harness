@@ -2,7 +2,7 @@ import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { WakeEvent } from "../core/types.js";
+import type { WakeEvent } from "../core/index.js";
 import { JsonlMemoryStore } from "@noopolis/mneme";
 import { OrgObserver } from "../observability/index.js";
 import { beatsFor, defaultDialogueTurns, selectVoicesForBeat } from "./jungianConversationPlan.js";

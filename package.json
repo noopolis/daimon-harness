@@ -25,6 +25,10 @@
     "./runtime": {
       "types": "./dist/runtime/index.d.ts",
       "import": "./dist/runtime/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
     }
   },
   "files": [
@@ -43,8 +47,10 @@
     "build:test-runtime": "rm -rf dist-test-runtime && tsc --project tsconfig.test-runtime.json",
     "clean": "rm -rf dist",
     "prepack": "npm run build",
-    "prepublishOnly": "npm run typecheck && npm test",
+    "prepublishOnly": "npm run typecheck && npm run check:deps && npm test",
     "typecheck": "tsc --project tsconfig.json --noEmit && tsc --project scripts/tsconfig.json --noEmit && tsc --project .github/scripts/ci/tsconfig.json",
+    "check:deps": "depcruise src --config .dependency-cruiser.cjs --ignore-known",
+    "check": "npm run typecheck && npm run check:deps && npm test",
     "verify:contract-manifest": "node --import tsx scripts/emitRuntimeContractManifest.ts --check",
     "verify:native": "node --experimental-strip-types src/engines/grok/broker/native/verifyArtifacts.ts",
     "verify:production-closure": "node --experimental-strip-types scripts/verifyProductionClosure.ts",
@@ -71,6 +77,8 @@
   },
   "devDependencies": {
     "@types/node": "^24.12.4",
+    "dependency-cruiser": "^18.9.0",
+    "esbuild": "^0.28.2",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vitest": "^5.0.5"

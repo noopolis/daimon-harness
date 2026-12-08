@@ -11,7 +11,8 @@ deployment. Daimon owns only the per-agent runtime boundary.
 - `docs/` explains the current package surface and runtime behavior.
 - `archive/` preserves historical plans and audits that are no longer current
   operating documentation.
-- `src/core/` defines per-agent harness contracts.
+- `src/core/` defines per-agent harness contracts and the browser-safe turn
+  loop behind ports (`@noopolis/daimon/core`).
 - `src/pi/` implements the contract using Pi's SDK.
 - `src/observability/` records local agent/org activity traces.
 - `src/runtime/` owns the organization-runtime host and durable control plane.

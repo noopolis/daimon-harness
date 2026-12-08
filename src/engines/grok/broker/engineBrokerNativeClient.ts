@@ -1,5 +1,5 @@
 import { spawnRealTime as spawn } from "../../../runtime/taskClockProcess.js";
-import { redactCredentialText } from "../../../core/credentialRedaction.js";
+import { redactCredentialText } from "../../../core/index.js";
 import { boundedDiagnosticWindow, CLI_ENGINE_MAX_DIAGNOSTIC_BYTES } from "../../../pi/cliChildOutput.js";
 import { terminateChild, trackCliChild } from "../../../pi/cliProcess.js";
 

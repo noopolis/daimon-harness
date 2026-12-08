@@ -1,7 +1,7 @@
 import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { AgentHandle, WakeEvent } from "../core/types.js";
+import type { AgentHandle, WakeEvent } from "../core/index.js";
 import type { MemoryRecallAudit } from "@noopolis/mneme";
 import { seedPiOpenAICodexAuthFromCodex } from "../pi/auth.js";
 import { PiHarnessAdapter } from "../pi/piHarness.js";

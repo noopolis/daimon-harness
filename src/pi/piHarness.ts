@@ -13,7 +13,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import type { createMemoryRuntime, MemoryAuthorityConfig } from "@noopolis/mneme";
 
-import type { AgentHandle, AgentHarnessAdapter, AgentStartInput, HarnessModelSpec } from "../core/types.js";
+import type { AgentHandle, AgentHarnessAdapter, AgentStartInput, HarnessModelSpec } from "../core/index.js";
 import { resolveRunId } from "../observability/causalEvents.js";
 
 import { resolvePiHarnessModel } from "./modelConfig.js";

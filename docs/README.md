@@ -36,3 +36,7 @@ Public package entrypoints:
 - `@noopolis/daimon/pi`
 - `@noopolis/daimon/runtime`
 - `@noopolis/daimon/observability`
+- `@noopolis/daimon/core`: the browser-safe turn loop, wake queue, prompt
+  formatting, world nudge and world tool specs behind ports. It imports no
+  Node built-in, no Pi package and no Mneme runtime value; the Node adapters
+  in `src/pi/` supply the ports.

@@ -2,7 +2,7 @@ import { access, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promise
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { AgentHandle } from "../core/types.js";
+import type { AgentHandle } from "../core/index.js";
 import { seedPiOpenAICodexAuthFromCodex } from "../pi/auth.js";
 import { PiHarnessAdapter } from "../pi/piHarness.js";
 import { exampleCausalId } from "./exampleCausalId.js";

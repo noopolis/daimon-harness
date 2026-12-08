@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 
-import type { WakeEvent } from "../core/types.js";
+import { WakeAcceptanceError, type WakeAcceptanceSafeErrorCode, type WakeEvent } from "../core/index.js";
+
+export { WakeAcceptanceError, type WakeAcceptanceSafeErrorCode } from "../core/index.js";
 
 export const WAKE_ACCEPTANCE_VERSION = "noopolis.wake-acceptance.v1" as const;
 export const WAKE_ACCEPTANCE_FILE = "state.v1.json" as const;
@@ -9,19 +11,6 @@ export const WAKE_ACCEPTANCE_FILE_BYTES_MAX = 1_048_576;
 export const WAKE_ACCEPTANCE_FIELD_BYTES_MAX = 512;
 
 export type WakeAcceptanceState = "accepted" | "invoking" | "completed" | "incomplete";
-
-export type WakeAcceptanceSafeErrorCode =
-  | "wake_delivery_conflict"
-  | "wake_delivery_incomplete"
-  | "wake_acceptance_store_corrupt"
-  | "wake_delivery_invalid";
-
-export class WakeAcceptanceError extends Error {
-  constructor(readonly code: WakeAcceptanceSafeErrorCode) {
-    super(code);
-    this.name = "WakeAcceptanceError";
-  }
-}
 
 const UTF8 = "utf8";
 const IDENTITY_DOMAIN = "daimon.wake-acceptance.v1";

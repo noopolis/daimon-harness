@@ -1,5 +1,5 @@
 import { resolveRunId } from "../observability/causalEvents.js";
-import type { WakeEvent } from "../core/types.js";
+import type { WakeAdmission, WakeEvent } from "../core/index.js";
 
 import {
   candidateFromDelivery,
@@ -21,9 +21,7 @@ const UTF8 = "utf8";
 const COMPLETED_STATE = "completed";
 const MAX_SEQUENCE = Number.MAX_SAFE_INTEGER;
 
-export type WakeAcceptanceAdmission =
-  | { mode: "replay" }
-  | { mode: "run"; capability: WakeAcceptanceCapability };
+export type WakeAcceptanceAdmission = WakeAdmission<WakeAcceptanceCapability>;
 
 const CAPABILITY_BRAND = Symbol("wake-acceptance-capability");
 

@@ -4,3 +4,4 @@ dist-test-runtime/
 .runtime/
 *.tsbuildinfo
 .tmp/
+.worktrees/

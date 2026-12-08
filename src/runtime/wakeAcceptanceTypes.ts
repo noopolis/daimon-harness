@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { ORGANIZATION_RUNTIME_ACTIVITY_V2_VERSION } from "../contracts/runtimeContractManifest.js";
-import { redactCredentialText } from "../core/credentialRedaction.js";
+import { redactCredentialText } from "../core/index.js";
 
 export const WAKE_ACCEPTANCE_VERSION = "noopolis.daimon.wake-acceptance.v2" as const;
 export const WAKE_RECEIPT_STATUS_VERSION = "noopolis.daimon.wake-receipt-status.v2" as const;

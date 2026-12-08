@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AgentHandle } from "../core/types.js";
+import type { AgentHandle } from "../core/index.js";
 import { getEngineHandler } from "../engines/registry.js";
 import { createCliSessionFactory } from "../pi/cliSession.js";
 import { reportEngineTaskClockGap } from "../pi/engineTaskClock.js";

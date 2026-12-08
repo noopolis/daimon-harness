@@ -1,6 +1,6 @@
 import type { MemoryPrepareTurnResult } from "@noopolis/mneme";
 
-import type { WakeEvent } from "../core/types.js";
+import type { WakeEvent } from "../core/index.js";
 import {
   emitTurnInputSubmitted,
   emitTurnOutputCompleted,

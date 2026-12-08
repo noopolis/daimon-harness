@@ -4,8 +4,8 @@ import { reportEngineTaskClockGap } from "./engineTaskClock.js";
 
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 
-import type { WakeEvent } from "../core/types.js";
-import { redactCredentialError, redactCredentialText } from "../core/credentialRedaction.js";
+import type { WakeEvent } from "../core/index.js";
+import { redactCredentialError, redactCredentialText } from "../core/index.js";
 import type { TurnUsageOutcome } from "../runtime/turnUsageLedger.js";
 import { readChild } from "./cliChildOutput.js";
 import { createCliStderrLog } from "./cliStderrLog.js";

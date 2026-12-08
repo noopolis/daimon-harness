@@ -1,4 +1,4 @@
-import type { HarnessModelSpec } from "../core/types.js";
+import type { HarnessModelSpec } from "../core/index.js";
 import type { ChildProcess } from "node:child_process";
 import type { CliEngineOptions, CliSessionInput } from "../pi/cliSession.js";
 import type { CliMcpRegistration } from "../pi/cliMcpRegistration.js";

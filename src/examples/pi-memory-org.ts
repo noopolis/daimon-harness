@@ -2,7 +2,7 @@ import { access, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { AgentHandle, WakeEvent, WakeResult } from "../core/types.js";
+import type { AgentHandle, WakeEvent, WakeResult } from "../core/index.js";
 import { JsonlMemoryStore } from "@noopolis/mneme";
 import { seedPiOpenAICodexAuthFromCodex } from "../pi/auth.js";
 import { PiHarnessAdapter } from "../pi/piHarness.js";
