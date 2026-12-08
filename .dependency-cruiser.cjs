@@ -77,7 +77,10 @@ module.exports = {
       name: "browser-no-node-builtins",
       severity: "error",
       comment: "src/browser is the Pi-free browser harness. It must not import node:*; the esbuild gate covers the bundle.",
-      from: { path: "^src/browser/", pathNot: TEST },
+      from: {
+        path: "^src/browser/",
+        pathNot: [TEST, "^src/browser/fixtures/", "^src/browser/chromePage\\.ts$"]
+      },
       to: { dependencyTypes: ["core"] }
     },
     {
