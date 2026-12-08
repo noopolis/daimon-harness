@@ -74,6 +74,13 @@ module.exports = {
       to: { dependencyTypes: ["core"] }
     },
     {
+      name: "browser-no-node-builtins",
+      severity: "error",
+      comment: "src/browser is the Pi-free browser harness. It must not import node:*; the esbuild gate covers the bundle.",
+      from: { path: "^src/browser/", pathNot: TEST },
+      to: { dependencyTypes: ["core"] }
+    },
+    {
       name: "pi-values-stay-in-pi",
       severity: "error",
       comment: "Pi-specific logic belongs under src/pi/; other folders may only name Pi types.",
