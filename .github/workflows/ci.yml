@@ -49,6 +49,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install Chromium for the browser wake test
+        run: npx playwright-core install --with-deps chromium
+
       - name: Typecheck
         run: npm run typecheck
 
