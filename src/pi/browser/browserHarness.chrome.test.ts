@@ -20,8 +20,8 @@ const workerEntry = fileURLToPath(new URL("./worker.ts", import.meta.url));
 const indexEntry = fileURLToPath(new URL("./index.ts", import.meta.url));
 /** pi-ai keeps one guarded `require("node:fs")` for Bun; it never runs in a browser. */
 const ALLOWED_NODE_IMPORTER = /node:fs <- .*node_modules\/@earendil-works\/pi-ai\/dist\/utils\/provider-env\.js$/u;
-/** CLI-only code, and Mneme's Node side (fs ledger, SQLite index, MCP server, CLI, root barrel). */
-const FORBIDDEN_INPUT = /src\/(runtime|engines|gateway|observability|mcp|examples)\/|@earendil-works\/pi-coding-agent|@modelcontextprotocol|node_modules\/ajv\/|@noopolis\/mneme\/dist\/(index\.js|store\/node\/|store\/sqlite|mcp\/|cli\/)/u;
+/** CLI-only code, and Mneme's Node side (fs ledger, SQLite index, MCP server, CLI, root barrel); its tool schemas are browser-safe. */
+const FORBIDDEN_INPUT = /src\/(runtime|engines|gateway|observability|mcp|examples)\/|@earendil-works\/pi-coding-agent|@modelcontextprotocol|node_modules\/ajv\/|@noopolis\/mneme\/dist\/(index\.js|store\/node\/|store\/sqlite|mcp\/(?!core\.js$|schemas\.js$)|cli\/)/u;
 
 const KEY = `sk-or-v1-chrome-${"7".repeat(48)}`;
 const RUN_ID = "run-chrome-harness";

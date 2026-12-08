@@ -2,8 +2,10 @@ import { Type, type TSchema } from "@earendil-works/pi-ai/base";
 import {
   canonicalScopeKey,
   createMemoryToolDescriptors,
-  memoryScopeId
+  memoryScopeId,
+  schemaForModelToolName
 } from "@noopolis/mneme/core";
+import { z } from "zod";
 import type {
   MemoryPrepareTurnResult,
   MemoryRuntime,
@@ -160,9 +162,16 @@ const requireExactModelArguments = (toolName: string, params: unknown): void => 
   }
 };
 
-const contentSchema = Type.Object({
-  kind: Type.String({ description: "Memory content kind: text, claim, decision, artifact, or relationship." })
-}, { additionalProperties: true });
+/**
+ * Mneme decides what a memory may hold. The model is shown that exact shape: told only that `content`
+ * has a `kind`, it sent `{kind: "claim", claim: "..."}` and was refused without learning why.
+ */
+const mnemeRegisterField = (name: "content" | "visibility" | "sensitivity", description: string) => {
+  const canonical = schemaForModelToolName("memory_register") as unknown as z.ZodObject;
+  const { $schema: _dialect, oneOf, ...schema } = z.toJSONSchema(canonical.shape[name]!, { io: "input" });
+  // The kinds are disjoint, so `anyOf` means the same and more model providers accept it.
+  return Type.Unsafe<unknown>({ ...schema, ...(oneOf === undefined ? {} : { anyOf: oneOf }), description });
+};
 
 export const schemaFor = (name: string): TSchema => {
   if (name === "memory_search") {
@@ -183,9 +192,9 @@ export const schemaFor = (name: string): TSchema => {
     return Type.Object({
       scope: Type.String({ description: "Scope alias or canonical scope id where the memory belongs." }),
       kind: Type.String({ description: "Memory content kind." }),
-      content: contentSchema,
-      visibility: Type.String({ description: "private, pair, team, room, global, public, or sealed." }),
-      sensitivity: Type.String({ description: "normal, sensitive, or secret." }),
+      content: mnemeRegisterField("content", "What to remember. Each kind has its own required fields; plain notes are {\"kind\": \"text\", \"text\": \"...\"}."),
+      visibility: mnemeRegisterField("visibility", "Who may see this memory."),
+      sensitivity: mnemeRegisterField("sensitivity", "How sensitive this memory is."),
       source_type: Type.String({ description: "Source label for the registered memory." }),
       confidence: Type.Optional(Type.Number({ description: "Confidence from 0 to 1." })),
       memory_id: Type.Optional(Type.String({ description: "Existing memory chain id for a new revision." }))
