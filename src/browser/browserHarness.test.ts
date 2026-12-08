@@ -39,8 +39,9 @@ const fakeMind = (reply: (apiKey: string | undefined) => string, seen: string[] 
 const start = async (createMind: BrowserMindFactory<FakeEvent, string>, budget?: RunBudget) => {
   const vault = new BrowserKeyVault();
   const storage = memoryLedgerStorage();
-  const adapter = new BrowserHarnessAdapter({ createMind, vault, budget, recorder: new BrowserTurnRecorder<string>({
-    storage, runId: "run-harness", redact: (value) => vault.redact(value), traceExtras: () => ({ budget: adapter.budget.snapshot().used })
+  const runBudget = budget ?? new RunBudget();
+  const adapter = new BrowserHarnessAdapter({ createMind, vault, budget: runBudget, recorder: new BrowserTurnRecorder<string>({
+    storage, runId: "run-harness", redact: (value) => vault.redact(value), traceExtras: () => ({ budget: runBudget.snapshot().used })
   }) });
   const handle = await adapter.startAgent({ id: "mara", name: "Mara", instructions: "Be brief.", workspacePath: "browser:/w", runtimeHomePath: "browser:/mara" });
   return { adapter, handle, storage, vault };
@@ -90,9 +91,9 @@ test("a repeated delivery replays instead of running twice", async () => {
 
 test("the local wake-context mapping equals Mneme's", () => {
   const events = [
-    { text: "x" },
-    { from: "ana", text: "x", context: { networkId: "n", roomId: "r", teamId: "t", taskId: "k", roleId: "o", from: "b", pairPeers: ["p"], artifactPaths: ["a"] } },
-    { text: "x", context: { from: "b" } }
+    { kind: "manual" as const, text: "x" },
+    { kind: "message" as const, from: "ana", text: "x", context: { networkId: "n", roomId: "r", teamId: "t", taskId: "k", roleId: "o", from: "b", pairPeers: ["p"], artifactPaths: ["a"] } },
+    { kind: "message" as const, text: "x", context: { from: "b" } }
   ];
   for (const event of events) assert.deepEqual(readWakeMemoryContext(event), readMemoryContext(event));
 });
