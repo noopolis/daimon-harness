@@ -1,8 +1,6 @@
-import { createHash, randomUUID } from "node:crypto";
-import { chmod, readFile, readdir, rename, rm, mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import type { Agent } from "@earendil-works/pi-agent-core/base";
 
-import type { createAgentSession } from "@earendil-works/pi-coding-agent";
+import type { HashPort, RuntimeHomeFilesPort } from "../core/index.js";
 
 import type { PiWorldTurnContext } from "./worldNudge.js";
 import { sanitizeTraceFileId } from "./turnTrace.js";
@@ -33,20 +31,25 @@ export interface PiRawTrainingCaptureRef {
   current?: PiRawTrainingCapture;
 }
 
-type PiNativeSession =
-  Awaited<ReturnType<typeof createAgentSession>>["session"];
-type PiRawTrainingSession = Pick<
-  PiNativeSession,
-  "agent" | "model" | "sessionFile" | "sessionId" | "thinkingLevel"
->;
+/** The provider-payload seam shared by Node `AgentSession.agent` and the browser `Agent`. */
+export type PiRawTrainingAgent = Pick<Agent, "onPayload" | "onResponse">;
 
-export interface PersistPiRawTrainingCaptureInput {
+/** What a capture records about the session it observed. */
+export interface PiRawTrainingSessionIdentity {
+  model: unknown;
+  sessionId: string;
+  thinkingLevel: string;
+}
+
+export interface BuildPiRawTrainingCaptureInput {
   agentId: string;
   capture: PiRawTrainingCapture;
   completedAt: Date;
+  hash: HashPort;
+  /** Pi's JSONL session file for the turn, as text. */
+  nativeSession: string;
   options: PiRawTrainingCaptureOptions;
-  runtimeHomePath: string;
-  session: PiRawTrainingSession;
+  session: PiRawTrainingSessionIdentity;
   startedAt: Date;
   status: "completed" | "failed";
   totalMs: number;
@@ -54,9 +57,11 @@ export interface PersistPiRawTrainingCaptureInput {
   world?: PiWorldTurnContext;
 }
 
+export interface PersistPiRawTrainingCaptureInput extends BuildPiRawTrainingCaptureInput {
+  files: RuntimeHomeFilesPort;
+}
+
 const json = (value: unknown): string => JSON.stringify(value);
-const sha256 = (value: Uint8Array): string =>
-  createHash("sha256").update(value).digest("hex");
 
 /**
  * Installs a transparent recorder at Pi's native provider-payload seam.
@@ -65,7 +70,7 @@ const sha256 = (value: Uint8Array): string =>
  * capture cannot alter the request sent to the model.
  */
 export const bindPiRawTrainingCapture = (
-  session: PiRawTrainingSession,
+  session: { agent: PiRawTrainingAgent },
   ref: PiRawTrainingCaptureRef
 ): void => {
   const previousPayload = session.agent.onPayload;
@@ -127,67 +132,32 @@ export const validatePiRawTrainingCaptureOptions = (
   }
 };
 
-const pruneTurns = async (turnsPath: string, maxTurns: number): Promise<void> => {
-  const names = (await readdir(turnsPath, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
-  await Promise.all(
-    names.slice(0, Math.max(0, names.length - maxTurns))
-      .map((name) => rm(path.join(turnsPath, name), { force: true, recursive: true }))
-  );
-};
+export const PI_RAW_TRAINING_TURNS_PATH = "private-training/pi/raw/turns";
+
+const encoder = new TextEncoder();
+const byteLength = (text: string): number => encoder.encode(text).byteLength;
+
+/** The turn directory name: start time, zero-padded so name order is time order, then the turn id. */
+export const piRawTrainingTurnDirectory = (startedAt: Date, turnId: string): string =>
+  `${PI_RAW_TRAINING_TURNS_PATH}/${String(startedAt.getTime()).padStart(13, "0")}-${sanitizeTraceFileId(turnId)}`;
 
 /**
- * Persists a deliberately private, unredacted training artifact.
- *
- * `pi-session.jsonl` is copied byte-for-byte from Pi's SessionManager. The
- * request payloads come from Pi AI's `onPayload` seam after any prior payload
- * transform, so they contain the exact structured provider input, including
- * system/character prompts, messages, tool schemas, and sampling fields.
+ * The four files of one captured turn, keyed by file name. Pure: Node and the
+ * browser publish exactly these bytes.
  */
-export const persistPiRawTrainingCapture = async (
-  input: PersistPiRawTrainingCaptureInput
-): Promise<string> => {
+export const buildPiRawTrainingCaptureFiles = (
+  input: BuildPiRawTrainingCaptureInput
+): Record<"manifest.json" | "provider-exchange.json" | "events.ndjson" | "pi-session.jsonl", string> => {
   validatePiRawTrainingCaptureOptions(input.options);
-  if (input.session.sessionFile === undefined) {
-    throw new Error("Pi raw training capture requires a persisted native session");
-  }
-
-  const nativeSessionBytes = await readFile(input.session.sessionFile);
-  const privateTrainingPath = path.join(input.runtimeHomePath, "private-training");
-  const piPath = path.join(privateTrainingPath, "pi");
-  const root = path.join(piPath, "raw");
-  const turnsPath = path.join(root, "turns");
-  const turnPath = path.join(
-    turnsPath,
-    `${String(input.startedAt.getTime()).padStart(13, "0")}-${sanitizeTraceFileId(input.turnId)}`
-  );
-  const partialTurnPath = path.join(
-    turnsPath,
-    `.partial-${path.basename(turnPath)}-${randomUUID()}`
-  );
-  await mkdir(turnsPath, { mode: 0o700, recursive: true });
-  await Promise.all(
-    [privateTrainingPath, piPath, root, turnsPath]
-      .map((directory) => chmod(directory, 0o700))
-  );
-  await mkdir(partialTurnPath, { mode: 0o700 });
-
+  const sha256 = (text: string): string => input.hash.sha256Hex(text);
   const providerExchange = {
     model: structuredClone(input.session.model),
     requests: input.capture.requests,
     session_id: input.session.sessionId,
     thinking_level: input.session.thinkingLevel
   };
-  const eventsBytes = Buffer.from(
-    input.capture.events.length === 0 ? "" : `${input.capture.events.join("\n")}\n`,
-    "utf8"
-  );
-  const providerExchangeBytes = Buffer.from(
-    `${JSON.stringify(providerExchange, null, 2)}\n`,
-    "utf8"
-  );
+  const events = input.capture.events.length === 0 ? "" : `${input.capture.events.join("\n")}\n`;
+  const exchange = `${JSON.stringify(providerExchange, null, 2)}\n`;
   const manifest = {
     access: {
       classification: "private_raw_training",
@@ -205,18 +175,18 @@ export const persistPiRawTrainingCapture = async (
       capture_boundary: "post_turn",
       files: {
         events: {
-          bytes: eventsBytes.byteLength,
+          bytes: byteLength(events),
           records: input.capture.events.length,
-          sha256: sha256(eventsBytes)
+          sha256: sha256(events)
         },
         native_pi_session: {
-          bytes: nativeSessionBytes.byteLength,
-          sha256: sha256(nativeSessionBytes)
+          bytes: byteLength(input.nativeSession),
+          sha256: sha256(input.nativeSession)
         },
         provider_exchange: {
-          bytes: providerExchangeBytes.byteLength,
+          bytes: byteLength(exchange),
           requests: input.capture.requests.length,
-          sha256: sha256(providerExchangeBytes)
+          sha256: sha256(exchange)
         }
       }
     },
@@ -239,45 +209,30 @@ export const persistPiRawTrainingCapture = async (
     },
     turn_id: input.turnId
   };
+  return {
+    "manifest.json": `${JSON.stringify(manifest, null, 2)}\n`,
+    "provider-exchange.json": exchange,
+    "events.ndjson": events,
+    "pi-session.jsonl": input.nativeSession
+  };
+};
 
-  const files = [
-    "manifest.json",
-    "provider-exchange.json",
-    "events.ndjson",
-    "pi-session.jsonl"
-  ] as const;
-  try {
-    await Promise.all([
-      writeFile(
-        path.join(partialTurnPath, "manifest.json"),
-        `${JSON.stringify(manifest, null, 2)}\n`,
-        { encoding: "utf8", mode: 0o600 }
-      ),
-      writeFile(
-        path.join(partialTurnPath, "provider-exchange.json"),
-        providerExchangeBytes,
-        { mode: 0o600 }
-      ),
-      writeFile(
-        path.join(partialTurnPath, "events.ndjson"),
-        eventsBytes,
-        { mode: 0o600 }
-      ),
-      writeFile(
-        path.join(partialTurnPath, "pi-session.jsonl"),
-        nativeSessionBytes,
-        { mode: 0o600 }
-      )
-    ]);
-    await Promise.all([
-      chmod(partialTurnPath, 0o700),
-      ...files.map((name) => chmod(path.join(partialTurnPath, name), 0o600))
-    ]);
-    await rename(partialTurnPath, turnPath);
-  } catch (error) {
-    await rm(partialTurnPath, { force: true, recursive: true });
-    throw error;
-  }
-  await pruneTurns(turnsPath, input.options.retention.maxTurns);
-  return turnPath;
+/**
+ * Persists a deliberately private, unredacted training artifact.
+ *
+ * `pi-session.jsonl` is Pi's own session file for the turn (Node: copied
+ * byte-for-byte from the SessionManager; browser: Pi's JSONL session storage).
+ * The request payloads come from Pi AI's `onPayload` seam after any prior
+ * payload transform, so they contain the exact structured provider input,
+ * including system/character prompts, messages, tool schemas, and sampling
+ * fields. Returns the turn directory relative to the runtime home.
+ */
+export const persistPiRawTrainingCapture = async (
+  input: PersistPiRawTrainingCaptureInput
+): Promise<string> => {
+  const files = buildPiRawTrainingCaptureFiles(input);
+  const directory = piRawTrainingTurnDirectory(input.startedAt, input.turnId);
+  await input.files.publish(directory, files);
+  await input.files.prune(PI_RAW_TRAINING_TURNS_PATH, input.options.retention.maxTurns);
+  return directory;
 };

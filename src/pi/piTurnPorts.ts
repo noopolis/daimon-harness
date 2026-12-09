@@ -1,24 +1,31 @@
-import type { ArtifactSinkPort, MemoryToolBindingPort } from "../core/index.js";
+import { readFile } from "node:fs/promises";
+
+import type { ArtifactSinkPort } from "../core/index.js";
 
 import { createMemoryToolBinding } from "./memoryToolSpecs.js";
 import type { PiSession, PiSessionEvent } from "./piAgentWakeSupport.js";
-import { persistPiTurnArtifacts } from "./piAgentWakeSupport.js";
-import {
-  capturePiRawTrainingEvent,
-  createPiRawTrainingCapture,
-  type PiRawTrainingCapture,
-  type PiRawTrainingCaptureOptions,
-  type PiRawTrainingCaptureRef,
-} from "./rawTrainingCapture.js";
+import { nodeHash } from "./nodePorts.js";
+import { nodeRuntimeHomeFiles } from "./nodeRuntimeHomeFiles.js";
+import type { PiRawTrainingCaptureOptions, PiRawTrainingCaptureRef } from "./rawTrainingCapture.js";
+import { createPiArtifactSink, type PiRawTrainingSource } from "./turnArtifacts.js";
 import type { PiTurnTraceModel } from "./turnTrace.js";
-import {
-  capturePiWorldTrajectoryEvent,
-  createPiWorldTrajectoryCapture,
-  type PiWorldTrajectoryIdentity,
-} from "./worldTrajectory.js";
+import type { PiWorldTrajectoryIdentity } from "./worldTrajectory.js";
 
-/** Node artifact sink: raw training captures and world trajectories on disk. */
-export const createPiArtifactSink = (input: {
+const utf8 = new TextDecoder("utf-8", { fatal: true });
+
+/** Pi's persisted native session: its identity and the SessionManager file, read after the turn. */
+export const nodeRawTrainingSource = (session: PiSession): PiRawTrainingSource => ({
+  identity: () => ({ model: session.model, sessionId: session.sessionId, thinkingLevel: session.thinkingLevel }),
+  nativeSession: async () => {
+    if (session.sessionFile === undefined) {
+      throw new Error("Pi raw training capture requires a persisted native session");
+    }
+    return utf8.decode(await readFile(session.sessionFile));
+  }
+});
+
+/** Node artifact sink: raw training captures and world trajectories under the runtime home on disk. */
+export const createNodePiArtifactSink = (input: {
   agentId: string;
   model: PiTurnTraceModel;
   piSessionForRawCapture?: PiSession;
@@ -26,44 +33,21 @@ export const createPiArtifactSink = (input: {
   rawTrainingCaptureRef?: PiRawTrainingCaptureRef;
   runtimeHomePath: string;
   worldTrajectoryIdentity?: PiWorldTrajectoryIdentity;
-}): ArtifactSinkPort<PiSessionEvent> => ({
-  begin: ({ event, worldContext }) => {
-    const worldTrajectory = worldContext?.decisionToken === undefined
-      ? undefined
-      : createPiWorldTrajectoryCapture();
-    let rawTrainingCapture: PiRawTrainingCapture | undefined;
-    return {
-      attach: () => {
-        if (input.rawTrainingCaptureRef === undefined || input.rawTrainingCaptureOptions === undefined) return;
-        rawTrainingCapture = createPiRawTrainingCapture();
-        input.rawTrainingCaptureRef.current = rawTrainingCapture;
-      },
-      observe: (sessionEvent) => {
-        if (rawTrainingCapture !== undefined) capturePiRawTrainingEvent(rawTrainingCapture, sessionEvent);
-        if (worldTrajectory !== undefined) capturePiWorldTrajectoryEvent(worldTrajectory, sessionEvent);
-      },
-      persist: (turn) => persistPiTurnArtifacts({
-        agentId: input.agentId,
-        completedAt: turn.completedAt,
-        model: input.model,
-        piSessionForRawCapture: turn.includeSessionCapture ? input.piSessionForRawCapture : undefined,
-        promptText: turn.promptText,
-        rawTrainingCapture: turn.includeSessionCapture ? rawTrainingCapture : undefined,
-        rawTrainingCaptureOptions: turn.includeSessionCapture ? input.rawTrainingCaptureOptions : undefined,
-        runtimeHomePath: input.runtimeHomePath,
-        startedAt: turn.startedAt,
-        status: turn.status,
-        totalMs: turn.totalMs,
-        turnId: event.id,
-        worldContext,
-        worldTrajectory,
-        worldTrajectoryIdentity: input.worldTrajectoryIdentity,
-      }),
-      release: () => {
-        if (input.rawTrainingCaptureRef) input.rawTrainingCaptureRef.current = undefined;
-      },
-    };
-  },
+}): ArtifactSinkPort<PiSessionEvent> => createPiArtifactSink<PiSessionEvent>({
+  agentId: input.agentId,
+  files: nodeRuntimeHomeFiles(input.runtimeHomePath),
+  hash: nodeHash,
+  model: input.model,
+  ...(input.rawTrainingCaptureRef === undefined || input.rawTrainingCaptureOptions === undefined || input.piSessionForRawCapture === undefined
+    ? {}
+    : {
+      rawTraining: {
+        options: input.rawTrainingCaptureOptions,
+        ref: input.rawTrainingCaptureRef,
+        source: nodeRawTrainingSource(input.piSessionForRawCapture)
+      }
+    }),
+  ...(input.worldTrajectoryIdentity === undefined ? {} : { worldTrajectoryIdentity: input.worldTrajectoryIdentity })
 });
 
 /** Binds trusted per-turn Mneme context into the Pi memory tools' shared ref. */

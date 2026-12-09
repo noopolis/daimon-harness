@@ -156,3 +156,19 @@ export interface MemoryToolBindingPort {
 
 /** Mneme's wake context reader, injected so core never loads the Mneme root at runtime. */
 export type MemoryContextReader = typeof readMemoryContext;
+
+/**
+ * Files under one agent's runtime home, by POSIX path relative to that home.
+ * Node: the runtime home directory on disk. Browser: a per-agent store that
+ * exports the same relative paths and bytes.
+ */
+export interface RuntimeHomeFilesPort {
+  /** Creates or replaces one private file. */
+  write(relativePath: string, text: string): Promise<void>;
+  /** Appends to one private file, creating it. */
+  append(relativePath: string, text: string): Promise<void>;
+  /** Publishes a new private directory of files at once: readers see all of them or none. */
+  publish(relativePath: string, files: Readonly<Record<string, string>>): Promise<void>;
+  /** Keeps only the last `keep` child directories of `relativePath` in name order. */
+  prune(relativePath: string, keep: number): Promise<void>;
+}

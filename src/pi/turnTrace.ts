@@ -1,12 +1,7 @@
-import { createHash } from "node:crypto";
-import { appendFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-
 import type { MemoryPrepareTurnResult, MemoryWakeMode } from "@noopolis/mneme";
 
-import type { HarnessModelSpec, WakeEvent } from "../core/index.js";
+import type { HarnessModelSpec, HashPort, RuntimeHomeFilesPort, WakeEvent } from "../core/index.js";
 import { redactCredentialText } from "../core/index.js";
-import { ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 
 export { summarizeSessionEvent } from "./sessionEvents.js";
 
@@ -130,9 +125,11 @@ export interface BuildPiTurnTraceRecordInput {
 }
 
 export interface PersistPiTurnTraceInput extends Omit<BuildPiTurnTraceRecordInput, "completedAt" | "session"> {
-  runtimeHomePath: string;
   session?: BuildPiTurnTraceRecordInput["session"];
 }
+
+export const PI_TURN_TRACE_DIRECTORY = "telemetry/turns";
+export const PI_TURN_TRACE_LOG = "telemetry/turns.ndjson";
 
 export const redactTraceText = (value: unknown): string => {
   let redacted = redactCredentialText(value, [], 4_096);
@@ -140,15 +137,13 @@ export const redactTraceText = (value: unknown): string => {
   return redacted.length > 1000 ? `${redacted.slice(0, 1000)}...` : redacted;
 };
 
-const sha256 = (value: string): string => createHash("sha256").update(value, "utf8").digest("hex");
-
-export const summarizePrompt = (prompt: string): PiTurnTraceRecord["prompt"] => ({
+export const summarizePrompt = (prompt: string, hash: HashPort): PiTurnTraceRecord["prompt"] => ({
   chars: prompt.length,
   has_active_environment: prompt.includes("Active environment context:"),
   has_dream_mode: prompt.includes("## Dream Mode"),
   has_memory_context: prompt.includes("Memory context") || prompt.includes("# Mneme"),
   lines: prompt.length === 0 ? 0 : prompt.split(/\r?\n/u).length,
-  sha256: sha256(prompt)
+  sha256: hash.sha256Hex(prompt)
 });
 
 const summarizeMemoryPrepare = (
@@ -176,7 +171,7 @@ export const sanitizeTraceFileId = (value: string): string => {
   return normalized.length > 0 ? normalized : "turn";
 };
 
-export const buildPiTurnTraceRecord = (input: BuildPiTurnTraceRecordInput): PiTurnTraceRecord => ({
+export const buildPiTurnTraceRecord = (input: BuildPiTurnTraceRecordInput, hash: HashPort): PiTurnTraceRecord => ({
   agent_id: input.agentId,
   completed_at: input.completedAt.toISOString(),
   engine: {
@@ -195,7 +190,7 @@ export const buildPiTurnTraceRecord = (input: BuildPiTurnTraceRecordInput): PiTu
     enabled: input.memoryEnabled,
     ...(input.memoryPrepare ? { prepare: summarizeMemoryPrepare(input.memoryPrepare) } : {})
   },
-  prompt: summarizePrompt(input.promptText),
+  prompt: summarizePrompt(input.promptText, hash),
   reply: {
     output_chars: input.outputText.length,
     reply_given: input.outputText.trim().length > 0
@@ -233,26 +228,29 @@ export const buildPiTurnTraceRecord = (input: BuildPiTurnTraceRecordInput): PiTu
   }
 });
 
+/** `telemetry/turns/<turn>.json` and one line of `telemetry/turns.ndjson`. */
 export const writeTurnTraceRecord = async (
-  runtimeHomePath: string,
+  files: RuntimeHomeFilesPort,
   record: PiTurnTraceRecord
 ): Promise<void> => {
-  const telemetryPath = path.join(runtimeHomePath, "telemetry");
-  const turnsPath = await ensureRuntimeHomeDirectory(runtimeHomePath, "telemetry/turns");
-  const body = `${JSON.stringify(record, null, 2)}\n`;
-  await writeFile(path.join(turnsPath, `${sanitizeTraceFileId(record.turn_id)}.json`), body, "utf8");
-  await appendFile(path.join(telemetryPath, "turns.ndjson"), `${JSON.stringify(record)}\n`, "utf8");
+  await files.write(`${PI_TURN_TRACE_DIRECTORY}/${sanitizeTraceFileId(record.turn_id)}.json`, `${JSON.stringify(record, null, 2)}\n`);
+  await files.append(PI_TURN_TRACE_LOG, `${JSON.stringify(record)}\n`);
 };
 
-export const persistPiTurnTrace = async (input: PersistPiTurnTraceInput): Promise<void> => {
+export const persistPiTurnTrace = async (
+  input: PersistPiTurnTraceInput,
+  files: RuntimeHomeFilesPort,
+  hash: HashPort,
+  now = new Date()
+): Promise<void> => {
   const record = buildPiTurnTraceRecord({
     ...input,
-    completedAt: new Date(),
+    completedAt: now,
     session: input.session ?? {
       disposeAfterWake: false,
       mode: "awake",
       threadId: "unavailable"
     }
-  });
-  await writeTurnTraceRecord(input.runtimeHomePath, record);
+  }, hash);
+  await writeTurnTraceRecord(files, record);
 };

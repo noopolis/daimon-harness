@@ -5,6 +5,8 @@ import path from "node:path";
 import test from "node:test";
 
 import { appendCausalEvent, CAUSAL_EVENT_VERSION, nextCausalSeq } from "../observability/causalEvents.js";
+import { nodeHash } from "../pi/nodePorts.js";
+import { nodeRuntimeHomeFiles } from "../pi/nodeRuntimeHomeFiles.js";
 import { summarizePrompt, writeTurnTraceRecord } from "../pi/turnTrace.js";
 import { ensureRuntimeHome, ensureRuntimeHomeDirectory, RUNTIME_HOME_SUBDIRECTORY_MODE } from "./runtimeHomeLayout.js";
 
@@ -25,7 +27,7 @@ const mode = async (target: string): Promise<number> => (await stat(target)).mod
 const traceRecord = {
   agent_id: "mapper", completed_at: "2026-01-01T00:00:01.000Z",
   engine: { auth_method: "none", kind: "pi", model: "llama3.2", provider: "local" },
-  memory: { enabled: false }, prompt: summarizePrompt("hi"), reply: { output_chars: 2, reply_given: true },
+  memory: { enabled: false }, prompt: summarizePrompt("hi", nodeHash), reply: { output_chars: 2, reply_given: true },
   schema: "daimon.turn_trace.v1", session: { dispose_after_wake: false, mode: "awake", thread_id: "t" },
   started_at: "2026-01-01T00:00:00.000Z", status: "completed", timings_ms: { total: 1 }, tools: [],
   turn_id: "turn-1", wake: { event_id: "w", kind: "message" }
@@ -48,7 +50,7 @@ test("telemetry directories Daimon creates in a traversable runtime home are pri
     await nextCausalSeq({ runtimeHomePath: home, agentId: "a", turnId: "t1", count: 1 } as never);
     assert.equal(await mode(path.join(home, "telemetry")), RUNTIME_HOME_SUBDIRECTORY_MODE);
 
-    await writeTurnTraceRecord(home, traceRecord);
+    await writeTurnTraceRecord(nodeRuntimeHomeFiles(home), traceRecord);
     assert.equal(await mode(path.join(home, "telemetry", "turns")), RUNTIME_HOME_SUBDIRECTORY_MODE);
   });
 });
@@ -87,7 +89,7 @@ test("a runtime-home subdirectory that already exists is made private, not left 
     // be created privately under a `telemetry/` that stays world-readable.
     await chmod(path.join(home, "telemetry"), 0o755);
     await mkdir(path.join(home, "telemetry", "turns"), { mode: 0o755 });
-    await writeTurnTraceRecord(home, traceRecord);
+    await writeTurnTraceRecord(nodeRuntimeHomeFiles(home), traceRecord);
     assert.equal(await mode(path.join(home, "telemetry")), RUNTIME_HOME_SUBDIRECTORY_MODE, "the ancestor is corrected too");
     assert.equal(await mode(path.join(home, "telemetry", "turns")), RUNTIME_HOME_SUBDIRECTORY_MODE);
 

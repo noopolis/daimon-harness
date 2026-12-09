@@ -12,6 +12,8 @@ import {
   summarizeSessionEvent,
   writeTurnTraceRecord
 } from "./turnTrace.js";
+import { nodeHash } from "./nodePorts.js";
+import { nodeRuntimeHomeFiles } from "./nodeRuntimeHomeFiles.js";
 
 test("turn traces disclose world binding state without retaining authority", () => {
   const record = buildPiTurnTraceRecord({
@@ -47,7 +49,7 @@ test("turn traces disclose world binding state without retaining authority", () 
     tools: [],
     totalMs: 1_000,
     worldContextBound: true
-  });
+  }, nodeHash);
 
   assert.deepEqual(record.wake, {
     delivery_authenticated: true,
@@ -61,7 +63,7 @@ test("turn traces disclose world binding state without retaining authority", () 
 });
 
 test("turn trace helpers summarize prompts without raw prompt text", () => {
-  const summary = summarizePrompt("## Dream Mode\nMemory context\nActive environment context:\nsecret");
+  const summary = summarizePrompt("## Dream Mode\nMemory context\nActive environment context:\nsecret", nodeHash);
 
   assert.equal(summary.chars, 63);
   assert.equal(summary.lines, 4);
@@ -106,7 +108,7 @@ test("turn trace helpers summarize session events structurally", () => {
 test("turn trace helpers write joinable per-turn artifacts", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "daimon-turn-trace-"));
   try {
-    await writeTurnTraceRecord(root, {
+    await writeTurnTraceRecord(nodeRuntimeHomeFiles(root), {
       agent_id: "mapper",
       completed_at: "2026-01-01T00:00:01.000Z",
       engine: {
@@ -116,7 +118,7 @@ test("turn trace helpers write joinable per-turn artifacts", async () => {
         provider: "local"
       },
       memory: { enabled: false },
-      prompt: summarizePrompt("hi"),
+      prompt: summarizePrompt("hi", nodeHash),
       reply: {
         output_chars: 2,
         reply_given: true
