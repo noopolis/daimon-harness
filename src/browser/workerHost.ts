@@ -6,7 +6,8 @@ import { indexedDbKeyVaultStore, indexedDbLedgerStorage, memoryLedgerStorage, op
 import { BrowserKeyVault, memoryKeyVaultStore, type KeyVaultStore } from "./keyVault.js";
 import { browserProvider, createAllowlistedFetch } from "./providerAllowlist.js";
 import { RunBudget, type RunBudgetLimits } from "./runBudget.js";
-import { BrowserTurnRecorder } from "./turnRecorder.js";
+import { exportBrowserFiles, indexedDbFileStore, memoryFileStore, browserRuntimeHomeFiles, type BrowserFile, type BrowserFileStore } from "./runtimeHome.js";
+import { BROWSER_CAUSAL_LOG, BrowserTurnRecorder } from "./turnRecorder.js";
 
 export interface BrowserModelSelection {
   provider: string;
@@ -50,6 +51,8 @@ export interface DaimonWorkerOptions<TEvent, TModel> {
   keyStore?: KeyVaultStore;
   ledgerFor?: (kind: BrowserLedgerKind, namespace: string) => LedgerStorage;
   memoryLedgerFor?: (kind: BrowserMemoryLedgerKind, prefix: string) => BrowserMemoryLedger;
+  /** Holds the agent's runtime home (turn traces, captures). */
+  fileStoreFor?: (kind: BrowserLedgerKind, namespace: string) => BrowserFileStore;
   /** Replaces `globalThis.fetch` with the allowlisted one. Tests may pass a no-op. */
   guardFetch?: (origins: readonly string[]) => void;
 }
@@ -58,6 +61,12 @@ const defaultLedger = (kind: BrowserLedgerKind, namespace: string): LedgerStorag
   kind === "indexeddb" ? indexedDbLedgerStorage(`daimon-ledger:${namespace}`)
     : kind === "opfs" ? opfsLedgerStorage(`daimon-ledger-${namespace}`)
       : memoryLedgerStorage();
+
+const defaultFileStore = (kind: BrowserLedgerKind, namespace: string): BrowserFileStore =>
+  kind === "memory" ? memoryFileStore() : indexedDbFileStore(`daimon-home:${namespace}`);
+
+/** The runtime home root inside a worker's file store. */
+export const BROWSER_RUNTIME_HOME_ROOT = "home";
 
 const unguardedFetch = globalThis.fetch?.bind(globalThis);
 const defaultGuardFetch = (origins: readonly string[]): void => {
@@ -68,8 +77,15 @@ interface Configured {
   handle: AgentHandle;
   budget: RunBudget;
   recorder: BrowserTurnRecorder<unknown>;
+  files: BrowserFileStore;
   memory?: BrowserMemory;
 }
+
+/** The agent's runtime home as Node lays it out: the causal ledger at `telemetry/causal.jsonl`, then every stored file. */
+const exportRuntimeHome = async (files: BrowserFileStore, causal: string): Promise<BrowserFile[]> => [
+  ...(causal.length === 0 ? [] : [{ path: `telemetry/${BROWSER_CAUSAL_LOG}.jsonl`, text: causal }]),
+  ...await exportBrowserFiles(files, BROWSER_RUNTIME_HOME_ROOT)
+].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
 /**
  * Serves one Daimon agent inside a dedicated worker. The page talks to it by
@@ -94,11 +110,10 @@ export const serveDaimonWorker = <TEvent, TModel>(scope: DaimonWorkerScope, opti
         (options.guardFetch ?? defaultGuardFetch)([provider.origin]);
         const budget = new RunBudget(request.budget);
         const storage = (options.ledgerFor ?? defaultLedger)(request.ledger ?? "memory", request.agent.id);
+        const files = (options.fileStoreFor ?? defaultFileStore)(request.ledger ?? "memory", request.agent.id);
         const recorder = new BrowserTurnRecorder<TModel>({
           storage,
           runId: request.runId,
-          redact: (value) => vault.redact(value),
-          traceExtras: () => ({ budget: budget.snapshot() }),
           lockName: `daimon-ledger:${request.agent.id}`
         });
         const memory = request.memory === undefined ? undefined : openBrowserMemory({
@@ -109,6 +124,7 @@ export const serveDaimonWorker = <TEvent, TModel>(scope: DaimonWorkerScope, opti
         });
         const adapter = new BrowserHarnessAdapter({
           createMind: options.mindFor(request.model), vault, recorder, budget,
+          homeFor: () => browserRuntimeHomeFiles(files, BROWSER_RUNTIME_HOME_ROOT),
           ...(memory === undefined ? {} : { memory: memory.runtime })
         });
         const agent = await adapter.startAgent({
@@ -119,7 +135,7 @@ export const serveDaimonWorker = <TEvent, TModel>(scope: DaimonWorkerScope, opti
           runtimeHomePath: `browser:/agents/${request.agent.id}`,
           causalRunId: request.runId
         });
-        configured = { handle: agent, budget, recorder: recorder as BrowserTurnRecorder<unknown>, ...(memory === undefined ? {} : { memory }) };
+        configured = { handle: agent, budget, recorder: recorder as BrowserTurnRecorder<unknown>, files, ...(memory === undefined ? {} : { memory }) };
         return { agentId: agent.id, provider: provider.id, memory: memory !== undefined };
       }
       case "set-key":
@@ -140,10 +156,11 @@ export const serveDaimonWorker = <TEvent, TModel>(scope: DaimonWorkerScope, opti
         return { agent: state.handle.status(), budget: state.budget.snapshot(), providers: vault.providers() };
       }
       case "export": {
-        const { recorder, memory } = ready();
+        const { recorder, memory, files } = ready();
+        const ledger = await recorder.exportLedger();
         return {
-          ledger: await recorder.exportLedger(),
-          traces: await recorder.exportTraces(),
+          ledger,
+          home: await exportRuntimeHome(files, ledger),
           ...(memory === undefined ? {} : { memoryLedger: await memory.exportCausal() })
         };
       }

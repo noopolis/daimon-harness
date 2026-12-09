@@ -5,6 +5,7 @@ export * from "./keyVault.js";
 export * from "./memoryWakeAcceptance.js";
 export * from "./providerAllowlist.js";
 export * from "./runBudget.js";
+export * from "./runtimeHome.js";
 export * from "./sha256.js";
 export * from "./turnRecorder.js";
 export * from "./workerHost.js";

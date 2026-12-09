@@ -2,18 +2,18 @@ import type { AgentTool, StreamFn } from "@earendil-works/pi-agent-core/base";
 import { streamSimple, type Api, type Model } from "@earendil-works/pi-ai/base";
 import { getMemorySkillTextForMode, type MemoryWakeMode } from "@noopolis/mneme/core";
 
-import type { BrowserMindFactory, BrowserModelSelection, RunBudget } from "../../browser/index.js";
-import type { SessionPort, TurnEventReader, TurnPromptOptions } from "../../core/index.js";
+import { browserHash, type BrowserMind, type BrowserMindFactory, type BrowserModelSelection, type RunBudget } from "../../browser/index.js";
+import type { MemoryToolBindingPort, RuntimeHomeFilesPort, SessionPort, TurnEventReader, TurnPromptOptions } from "../../core/index.js";
 import { createMemoryAgentTools, createMemoryToolBinding, type PiMemoryToolContextRef } from "../memoryToolSpecs.js";
+import { bindPiRawTrainingCapture, type PiRawTrainingCaptureOptions, type PiRawTrainingCaptureRef } from "../rawTrainingCapture.js";
 import { summarizeSessionEvent, turnEndReplyText } from "../sessionEvents.js";
+import { createPiArtifactSink } from "../turnArtifacts.js";
+import { persistPiTurnTrace, type PiTurnTraceModel } from "../turnTrace.js";
 import { PiBrowserSession, type BrowserSessionEvent } from "./PiBrowserSession.js";
 import { resolveBrowserModel } from "./piBrowserModels.js";
 
-export interface PiBrowserTraceModel {
-  api: string;
-  model: string;
-  provider: string;
-}
+/** Browser turns trace the same model identity Node does; a browser key is always an API key. */
+export type PiBrowserTraceModel = PiTurnTraceModel;
 
 export const piBrowserEventReader: TurnEventReader<BrowserSessionEvent> = Object.freeze({
   replyText: (event: BrowserSessionEvent) => turnEndReplyText(event),
@@ -61,6 +61,11 @@ export interface PiBrowserMindOptions {
   /** Replaces the provider transport, for tests with a scripted stream. */
   streamFn?: StreamFn;
   resolveModel?: (selection: BrowserModelSelection) => Promise<Model<Api>>;
+  /**
+   * Opt-in private raw training capture (`daimon.pi.raw_training_capture.v2`),
+   * written into the runtime home the harness hands the mind, as on Node.
+   */
+  rawTrainingCapture?: PiRawTrainingCaptureOptions;
 }
 
 /** System prompt for a browser agent: identity, instructions and, with memory, Mneme's skill text. */
@@ -90,14 +95,62 @@ export const createPiBrowserMind = (
     model,
     streamFn: budgetedStream(options.streamFn ?? streamSimple, budget),
     systemPrompt: browserSystemPrompt({ ...input, memory: memory !== undefined }, mode),
-    tools: tools(mode)
+    tools: tools(mode),
+    cwd: `browser:/workspaces/${input.agentId}`
   }), budget);
-  return {
-    provider: model.provider,
+  return piBrowserMind({
+    agentId: input.agentId,
     session: open("awake"),
     openDreamSession: async () => open("dream"),
-    events: piBrowserEventReader,
-    traceModel: { api: model.api, model: model.id, provider: model.provider },
+    ...(input.home === undefined ? {} : { home: input.home }),
+    ...(options.rawTrainingCapture === undefined ? {} : { rawTrainingCapture: options.rawTrainingCapture }),
     ...(memory === undefined ? {} : { memoryTools: createMemoryToolBinding(contextRef) })
+  });
+};
+
+export interface PiBrowserMindInput {
+  agentId: string;
+  /** The awake session: a `PiBrowserSession`, or one wrapped under a run budget. */
+  session: PiBrowserSession | BudgetedPiBrowserSession;
+  openDreamSession: (sessionKey: string) => Promise<SessionPort<BrowserSessionEvent>>;
+  /** The agent's runtime home. With it the mind writes turn traces and captures exactly as Node does. */
+  home?: RuntimeHomeFilesPort;
+  /** Opt-in private raw training capture into the home, bound to the awake session. */
+  rawTrainingCapture?: PiRawTrainingCaptureOptions;
+  memoryTools?: MemoryToolBindingPort;
+}
+
+/**
+ * The `BrowserMind` over a Pi browser session: Pi's event reader, the Node
+ * trace model, and, with a home, `daimon.turn_trace.v1` traces plus the raw
+ * training capture and world trajectory sink Node uses.
+ */
+export const piBrowserMind = (input: PiBrowserMindInput): BrowserMind<BrowserSessionEvent, PiTurnTraceModel> => {
+  const inner = input.session instanceof BudgetedPiBrowserSession ? input.session.inner : input.session;
+  const { model } = inner.agent.state;
+  const traceModel: PiTurnTraceModel = { authMethod: "api_key", model: model.id, provider: model.provider };
+  const { home } = input;
+  const rawTraining = home === undefined || input.rawTrainingCapture === undefined ? undefined : (() => {
+    const ref: PiRawTrainingCaptureRef = {};
+    bindPiRawTrainingCapture(inner, ref);
+    return { options: input.rawTrainingCapture, ref, source: inner.rawTrainingSource() };
+  })();
+  return {
+    provider: model.provider,
+    session: input.session,
+    openDreamSession: input.openDreamSession,
+    events: piBrowserEventReader,
+    traceModel,
+    ...(input.memoryTools === undefined ? {} : { memoryTools: input.memoryTools }),
+    ...(home === undefined ? {} : {
+      persistTrace: (trace) => persistPiTurnTrace(trace, home, browserHash),
+      artifacts: createPiArtifactSink<BrowserSessionEvent>({
+        agentId: input.agentId,
+        files: home,
+        hash: browserHash,
+        model: traceModel,
+        ...(rawTraining === undefined ? {} : { rawTraining })
+      })
+    })
   };
 };

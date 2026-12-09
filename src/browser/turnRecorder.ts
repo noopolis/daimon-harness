@@ -11,19 +11,19 @@ import type { LedgerStorage } from "./browserStorage.js";
 import { browserHash } from "./sha256.js";
 
 export const BROWSER_CAUSAL_LOG = "causal";
-export const BROWSER_TRACE_LOG = "traces";
-export const BROWSER_TURN_TRACE_SCHEMA = "daimon.browser_turn_trace.v1";
 
-export interface BrowserTurnRecorderOptions {
+export interface BrowserTurnRecorderOptions<TModel = unknown> {
   storage: LedgerStorage;
   /** Trusted host run id, the browser counterpart of NOOPOLIS_RUN_ID. */
   runId: string;
   hash?: HashPort;
   now?: () => Date;
-  /** Applied to every trace line before it is stored. */
-  redact?: (value: unknown) => string;
-  /** Extra fields for each trace, such as budget usage. */
-  traceExtras?: () => Record<string, unknown>;
+  /**
+   * Writes each turn trace. The runtime adapter supplies it (`src/pi/browser`
+   * writes `daimon.turn_trace.v1` into the agent's runtime home, as Node
+   * does); without it no trace is kept.
+   */
+  persistTrace?: (input: TurnTraceInput<TModel>) => Promise<void>;
   /** Web Locks name serializing ledger writers across tabs. */
   lockName?: string;
 }
@@ -38,16 +38,16 @@ const nonBlank = (value: string | undefined): string => {
 /**
  * Browser `TurnRecorderPort`: `turn.input.submitted` and
  * `turn.output.completed` in the `noopolis.causal-event.v1` envelope, with
- * the same ids, payloads and per-stream seq as the Node recorder, plus a
- * trace log that keeps digests and sizes, never prompt or reply text.
+ * the same ids, payloads and per-stream seq as the Node recorder. Turn
+ * traces go to the injected `persistTrace`.
  */
 export class BrowserTurnRecorder<TModel> implements TurnRecorderPort<TModel> {
-  readonly #options: BrowserTurnRecorderOptions;
+  readonly #options: BrowserTurnRecorderOptions<TModel>;
   readonly #hash: HashPort;
   readonly #runId: string;
   #queue: Promise<unknown> = Promise.resolve();
 
-  constructor(options: BrowserTurnRecorderOptions) {
+  constructor(options: BrowserTurnRecorderOptions<TModel>) {
     this.#options = options;
     this.#hash = options.hash ?? browserHash;
     this.#runId = nonBlank(options.runId);
@@ -77,34 +77,12 @@ export class BrowserTurnRecorder<TModel> implements TurnRecorderPort<TModel> {
   }
 
   async persistTrace(input: TurnTraceInput<TModel>): Promise<void> {
-    const redact = this.#options.redact ?? String;
-    const record = {
-      schema: BROWSER_TURN_TRACE_SCHEMA,
-      agent_id: input.agentId,
-      run_id: this.#runId,
-      event: { id: input.event.id, kind: input.event.kind },
-      model: input.model,
-      status: input.status,
-      started_at: input.startedAt.toISOString(),
-      total_ms: input.totalMs,
-      ...(input.enginePromptMs === undefined ? {} : { engine_prompt_ms: input.enginePromptMs }),
-      prompt: { chars: input.promptText.length, sha256: this.#hash.sha256Hex(input.promptText) },
-      reply: { chars: input.outputText.length, sha256: this.#hash.sha256Hex(input.outputText) },
-      ...(input.session === undefined ? {} : { session: { mode: input.session.mode, thread_id: input.session.threadId } }),
-      tools: input.tools,
-      ...(input.error === undefined ? {} : { error: { stage: input.error.stage, message: input.error.message } }),
-      ...this.#options.traceExtras?.()
-    };
-    await this.#serialized(() => this.#options.storage.append(BROWSER_TRACE_LOG, redact(JSON.stringify(record))));
+    await this.#options.persistTrace?.(input);
   }
 
   /** The causal ledger as JSONL, ready for Stele's `parseCausalJsonl`. */
   async exportLedger(): Promise<string> {
     return (await this.#options.storage.read(BROWSER_CAUSAL_LOG)).map((line) => `${line}\n`).join("");
-  }
-
-  async exportTraces(): Promise<string> {
-    return (await this.#options.storage.read(BROWSER_TRACE_LOG)).map((line) => `${line}\n`).join("");
   }
 
   async #emit<TPayload extends Record<string, unknown>>(

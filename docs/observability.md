@@ -19,10 +19,18 @@ payload. It is the join surface for Moltnet, Mneme, Simfile, and Daimon traces.
 
 Two deliberately separate capture surfaces exist:
 
-- `daimon.pi.raw_training_capture.v1` is an explicit opt-in private training
+- `daimon.pi.raw_training_capture.v2` is an explicit opt-in private training
   artifact. Completeness, not redaction, is its contract.
 - `daimon.world_trajectory.v1` is a minimized redacted trajectory for portable
   evaluation and public world-outcome joins.
+
+Node and browser agents write the same records. Each turn's trace
+(`telemetry/turns.ndjson`, `telemetry/turns/<turn>.json`), raw capture and
+world trajectory are built once in `src/pi/` and written through
+`RuntimeHomeFilesPort`: the runtime home on disk for Node, a per-agent file
+store (memory or IndexedDB) for the browser, exported with the same relative
+paths. A browser worker's `export` returns that home, with the causal ledger at
+`telemetry/causal.jsonl`.
 
 ## Private raw training capture
 

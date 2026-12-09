@@ -15,6 +15,13 @@ wrapper, the worker entry and the public barrel) lives in `src/pi/browser`.
   `vault.redact`.
 - The causal ledger is the same `noopolis.causal-event.v1` envelope the Node
   recorder writes; keep the parity case in `turnRecorder.test.ts` green.
+- There is no browser-only trace or capture format. Turn traces, raw training
+  captures and world trajectories are written by the runtime adapter's mind
+  (`src/pi/browser`) through `RuntimeHomeFilesPort` into a per-agent runtime
+  home (`runtimeHome.ts`: memory or IndexedDB file store), with the same
+  relative paths and bytes as Node. `startBrowserAgentLoop` runs any mind on
+  the core turn loop without a key vault; `BrowserHarnessAdapter` adds the
+  vault, the budget and key scrubbing of every home write.
 - Memory comes from `@noopolis/mneme/browser` and `@noopolis/mneme/core`,
   never the Mneme root (it loads SQLite). Do not reimplement Mneme here.
 - HTTP and SSE MCP use the MCP SDK fetch transports with the cfworker JSON

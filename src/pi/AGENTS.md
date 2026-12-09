@@ -4,6 +4,12 @@ This directory owns the Pi harness and native CLI adaptation. Keep public
 runtime contracts independent of Pi types. Files stay below 400 lines and
 tests live beside their implementations.
 
+Turn records are built once and written through `RuntimeHomeFilesPort`:
+`turnTrace.ts`, `worldTrajectory.ts`, `rawTrainingCapture.ts` and the
+`turnArtifacts.ts` sink import no `node:*` module, so `src/pi/browser` uses the
+same code. Node binds them to disk with `nodeRuntimeHomeFiles.ts` and
+`piTurnPorts.ts` (which also reads the SessionManager file for a raw capture).
+
 Engine processes stay on real time. Direct engines and clocked broker worker
 configs share `shellEnvironmentPolicyEntries` so filters/secret exclusions agree.
 Broker clock-gap reporting belongs after worker config attestation; the client
