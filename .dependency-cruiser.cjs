@@ -17,7 +17,7 @@ const CORE = "^src/core/";
 // Core and the contracts it builds on must bundle for the browser.
 const BROWSER_SAFE = "^src/(core|contracts)/";
 // Lowest first. A new folder under src/ must take a place here before it may import anything.
-const LAYERS = ["contracts", "host", "engines", "core", "observability", "mcp", "gateway", "pi", "runtime", "examples"];
+const LAYERS = ["contracts", "host", "engines", "core", "observability", "browser", "mcp", "gateway", "pi", "runtime", "examples"];
 const folders = (names) => `^src/(${names.join("|")})/`;
 const layerRules = LAYERS.map((folder, rank) => ({
   name: `layer-${folder}`,
