@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { browserRuntimeHomeFiles, exportBrowserFiles, memoryFileStore, scrubbedRuntimeHomeFiles } from "./runtimeHome.js";
+import { browserRuntimeHomeFiles, exportBrowserFiles, memoryFileStore, runtimeHomeLedgerStorage, scrubbedRuntimeHomeFiles } from "./runtimeHome.js";
 
 test("a runtime home writes, appends, publishes once and exports its own relative paths", async () => {
   const store = memoryFileStore();
@@ -37,4 +37,13 @@ test("a scrubbed home removes held keys from every byte it writes", async () => 
   await home.append("b.ndjson", "x sk-held\n");
   await home.publish("dir", { "c.json": "sk-held sk-held" });
   assert.equal((await exportBrowserFiles(store, "h")).map((file) => file.text).join("|"), "[REDACTED]|x [REDACTED]\n|[REDACTED] [REDACTED]");
+});
+
+test("a runtime-home ledger keeps the causal log at telemetry/causal.jsonl", async () => {
+  const store = memoryFileStore();
+  const ledger = runtimeHomeLedgerStorage(store, "agents/mara");
+  await ledger.append("causal", "{\"seq\":1}");
+  await ledger.append("causal", "{\"seq\":2}");
+  assert.deepEqual(await ledger.read("causal"), ["{\"seq\":1}", "{\"seq\":2}"]);
+  assert.deepEqual(await exportBrowserFiles(store, "agents/mara"), [{ path: "telemetry/causal.jsonl", text: "{\"seq\":1}\n{\"seq\":2}\n" }]);
 });

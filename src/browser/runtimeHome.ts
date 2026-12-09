@@ -1,6 +1,6 @@
 import type { RuntimeHomeFilesPort } from "../core/index.js";
 
-import { openIndexedDb } from "./browserStorage.js";
+import { openIndexedDb, type LedgerStorage } from "./browserStorage.js";
 
 /** Text files by POSIX path: the browser stand-in for the disk under agent runtime homes. */
 export interface BrowserFileStore {
@@ -118,4 +118,14 @@ export const scrubbedRuntimeHomeFiles = (files: RuntimeHomeFilesPort, scrub: (te
   append: (relativePath, text) => files.append(relativePath, scrub(text)),
   publish: (relativePath, entries) => files.publish(relativePath, Object.fromEntries(Object.entries(entries).map(([name, text]) => [name, scrub(text)]))),
   prune: (relativePath, keep) => files.prune(relativePath, keep)
+});
+
+/**
+ * Line logs kept inside a runtime home at `telemetry/<log>.jsonl`, so a
+ * `BrowserTurnRecorder` writes its causal ledger where Node does:
+ * `telemetry/causal.jsonl`.
+ */
+export const runtimeHomeLedgerStorage = (store: BrowserFileStore, root: string): LedgerStorage => ({
+  append: (log, line) => store.append(`${root}/telemetry/${log}.jsonl`, `${line}\n`),
+  read: async (log) => ((await store.read(`${root}/telemetry/${log}.jsonl`)) ?? "").split("\n").filter((line) => line.length > 0)
 });
