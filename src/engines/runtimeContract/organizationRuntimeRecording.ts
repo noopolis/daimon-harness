@@ -1,6 +1,8 @@
 import path from "node:path";
-import { WAKE_MOMENTS, type WakeMomentRecording } from "../contracts/wakeMomentContract.js";
-import type { OrganizationRuntimeAgentConfig } from "./organizationRuntime.js";
+import { WAKE_MOMENTS, type WakeMomentRecording } from "../../contracts/wakeMomentContract.js";
+import type { OrganizationRuntimeAgentConfig } from "./organizationRuntimeTypes.js";
+import { pathsOverlap } from "../../host/pathsOverlap.js";
+export { pathsOverlap };
 
 /** Receives the parser's already cloned JSON data; no I/O or caller hooks. */
 export function parseRecording(value: unknown): WakeMomentRecording {
@@ -33,10 +35,6 @@ export function isolateRecording(agents: readonly OrganizationRuntimeAgentConfig
       }
     }
   }
-}
-
-export function pathsOverlap(left: string, right: string): boolean {
-  return left === right || left === "/" || right === "/" || left.startsWith(`${right}/`) || right.startsWith(`${left}/`);
 }
 function exact(value: unknown, keys: readonly string[]): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("recording requires objects");

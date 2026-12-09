@@ -8,7 +8,7 @@ import {
   ORGANIZATION_RUNTIME_ACTIVITY_V2_VERSION,
   RUNTIME_CONTRACT_MANIFEST,
   RUNTIME_CONTRACT_MANIFEST_VERSION
-} from "../contracts/runtimeContractManifest.js";
+} from "../engines/runtimeContract/runtimeContractManifest.js";
 
 export {
   AGY_SUBSCRIPTION_REALM,

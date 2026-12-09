@@ -9,7 +9,7 @@ import { createCliSessionFactory } from "../pi/cliSession.js";
 import { createProductionAgentTools } from "./productionAgentTools.js";
 import { createScriptedMcpActions } from "./testRuntimeMcpActions.js";
 import { createScriptedMoltnetActions } from "./testRuntimeMoltnetActions.js";
-import { resetTaskClockProcessForTest } from "./taskClockProcess.js";
+import { resetTaskClockProcessForTest } from "../host/taskClockProcess.js";
 
 async function fixture(t: TestContext) {
   const previous = process.env;

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { GROK_ENGINE_BROKER } from "../../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../../runtimeContract/runtimeContractManifest.js";
 
 const sources = ["engineBrokerLauncher.c", "engineBrokerLauncher.h", "engineBrokerLauncherCore.inc", "engineBrokerLauncherServer.inc", "engineBrokerLauncherModes.inc", "engineBrokerLauncherMain.inc"];
 const read = (name: string): Buffer => readFileSync(new URL(`./${name}`, import.meta.url));

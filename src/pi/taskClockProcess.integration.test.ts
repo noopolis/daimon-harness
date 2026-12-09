@@ -8,7 +8,7 @@ import { verifyTaskClockProcess } from "./taskClockProcess.js";
 import { PiHarnessAdapter } from "./piHarness.js";
 import { spawnEngine } from "./cliEngineSpawn.js";
 import { readChild } from "./cliChildOutput.js";
-import { readTaskClock } from "../runtime/taskClock.js";
+import { readTaskClock } from "../host/taskClock.js";
 import { createProductionAgentTools } from "../runtime/productionAgentTools.js";
 
 test("libfaketime shifts MCP, Pi bash and descendants while engine CLIs stay real", { timeout: 15000 }, async (t) => {

@@ -1,5 +1,5 @@
-import { taskClockChildEnvironment } from "../../runtime/taskClock.js";
-import { engineShellPolicy } from "../../pi/engineShellPolicy.js";
+import { taskClockChildEnvironment } from "../../host/taskClock.js";
+import { engineShellPolicy } from "../../host/engineShellPolicy.js";
 
 /** Tool children receive the task clock; provider traffic stays on real time. */
 export function codexTaskClockArgs(): string[] {

@@ -1,5 +1,5 @@
 import * as mneme from "@noopolis/mneme";
-import { readTaskClock, type TaskClock } from "../runtime/taskClock.js";
+import { readTaskClock, type TaskClock } from "../host/taskClock.js";
 
 type MnemeClockModule = { readonly createOffsetClock?: unknown };
 type OffsetClockFactory = (input: { origin: string; anchorMs: number }) => () => number;

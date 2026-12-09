@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { GROK_ENGINE_BROKER } from "../../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../../runtimeContract/runtimeContractManifest.js";
 import { DAIMON_GROK_SYSTEM_PROMPT, GROK_WORKER_MAX_TURNS, GROK_WORKER_TOOL_IDS } from "../grokWorkerContract.js";
 import { GROK_BROKER_PROVIDER_CAPABILITY_ENV, renderGrokBrokerWorkerArgs, renderGrokBrokerWorkerConfig } from "../grokBrokerWorkerConfig.js";
 

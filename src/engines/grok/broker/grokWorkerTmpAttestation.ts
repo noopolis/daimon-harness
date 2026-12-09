@@ -3,7 +3,7 @@ import type { Stats } from "node:fs";
 import { lstat } from "node:fs/promises";
 import path from "node:path";
 
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 
 type Entry = Pick<Stats, "uid" | "gid" | "mode"> & Readonly<{ isDirectory(): boolean }>;
 const HOME = GROK_ENGINE_BROKER.worker.home;

@@ -1,5 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
-import { GROK_ENGINE_BROKER } from "../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../engines/runtimeContract/runtimeContractManifest.js";
 import { startCodexSubscriptionRealm } from "../engines/codex/codexSubscriptionRealm.js";
 import { startGrokSubscriptionRealm } from "../engines/grok/broker/grokSubscriptionRealm.js";
 type HeldRealm = Readonly<{ close(): Promise<void> }>;

@@ -6,7 +6,15 @@ import type {
 } from "@noopolis/mneme";
 
 import type { WakeEvent } from "./types.js";
-import type { WorldTurnContext } from "./worldNudge.js";
+
+/** Turn-local world binding, handed to the artifact sink with each wake. */
+export interface WorldTurnContext {
+  readonly decisionToken?: string;
+  readonly requestId: string;
+  readonly runId?: string;
+  readonly tick?: number;
+  readonly wakeId: string;
+}
 
 /** Synchronous SHA-256 as lowercase hex over UTF-8 text. */
 export interface HashPort {

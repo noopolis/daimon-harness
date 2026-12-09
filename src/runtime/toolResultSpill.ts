@@ -3,6 +3,8 @@ import { lstat, mkdir, open, readdir, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 
 import { mcpContentText, type McpUpstreamResult, type RenderedMcpToolResult } from "./mcpToolResult.js";
+import { headUtf8, tailUtf8 } from "../host/utf8Window.js";
+export { headUtf8, tailUtf8 };
 
 /**
  * Cap one declared MCP tool result, and spill the rest of it to disk.
@@ -114,26 +116,6 @@ const safeStringify = (value: unknown): string => {
 
 const measure = (content: readonly unknown[], details: Record<string, unknown>): number =>
   Buffer.byteLength(safeStringify({ content, structuredContent: details }), "utf8");
-
-/** Cut on a code-point boundary, from the front. */
-/** Exported for the bounded diagnostic window (`cliChildOutput.ts`): one boundary-safe implementation, not two. */
-export const headUtf8 = (value: string, maxBytes: number): string => {
-  const bytes = Buffer.from(value, "utf8");
-  if (bytes.byteLength <= maxBytes) return value;
-  let end = Math.max(0, maxBytes);
-  while (end > 0 && (bytes[end]! & 0xc0) === 0x80) end -= 1;
-  return bytes.subarray(0, end).toString("utf8");
-};
-
-/** Cut on a code-point boundary, from the back. */
-/** Exported for the bounded diagnostic window (`cliChildOutput.ts`): one boundary-safe implementation, not two. */
-export const tailUtf8 = (value: string, maxBytes: number): string => {
-  const bytes = Buffer.from(value, "utf8");
-  if (bytes.byteLength <= maxBytes) return value;
-  let start = Math.max(0, bytes.byteLength - maxBytes);
-  while (start < bytes.byteLength && (bytes[start]! & 0xc0) === 0x80) start += 1;
-  return bytes.subarray(start).toString("utf8");
-};
 
 /**
  * The complete payload, as the text that gets written to disk and sliced.

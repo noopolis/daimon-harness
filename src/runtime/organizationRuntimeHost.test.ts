@@ -7,7 +7,7 @@ import test from "node:test";
 import type { AgentHandle, AgentStatus, WakeEvent, WakeResult } from "../core/types.js";
 import { ORGANIZATION_RUNTIME_VERSION, type OrganizationRuntimeWakeRequest } from "./organizationRuntime.js";
 import { createOrganizationRuntimeHostForTest } from "./organizationRuntimeHost.js";
-import { prepareOrganizationRuntimePaths } from "./physicalReadiness.js";
+import { prepareOrganizationRuntimePaths } from "../engines/physicalReadiness.js";
 
 const tokenEnv = "DAIMON_RUNTIME_HOST_TEST_TOKEN";
 

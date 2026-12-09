@@ -2,7 +2,7 @@ import { ENGINE_DESCRIPTORS } from "../descriptors.js";
 import { codexTaskClockArgs } from "./piTaskClock.js";
 import { codexFilesystemRules } from "./codexFilesystemRules.js";
 import { codexGatewayFromEnvironment, codexGatewayProviderArgs } from "./gatewayProvider.js";
-import type { CliEngineOptions } from "../../pi/cliSession.js";
+import type { CliEngineOptions } from "../cliContract.js";
 
 /**
  * Codex's `--json` stream is unconditional: it is the only output shape that

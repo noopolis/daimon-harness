@@ -6,7 +6,7 @@ import type { MemoryPrepareTurnResult, MemoryWakeMode } from "@noopolis/mneme";
 
 import type { HarnessModelSpec, WakeEvent } from "../core/index.js";
 import { redactCredentialText } from "../core/index.js";
-import { ensureRuntimeHomeDirectory } from "../runtime/runtimeHomeLayout.js";
+import { ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 
 export { summarizeSessionEvent } from "./sessionEvents.js";
 

@@ -4,8 +4,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, open, rename, unlink } from "node:fs/promises";
 import path from "node:path";
-import { spawnRealTime as spawn, type ChildProcess } from "./taskClockProcess.js";
-import { terminateChild, trackCliChild } from "../pi/cliProcess.js";
+import { spawnRealTime as spawn, type ChildProcess } from "../../host/taskClockProcess.js";
+import { terminateChild, trackCliChild } from "../../host/cliProcess.js";
 import { hasRefreshablePortableCredential } from "./portableCredentialAuth.js";
 import type { PortableRealmProfile, PortableCredentialJournal as Journal, PortableSubscriptionRealm, PortableSubscriptionRealmOptions } from "./portableSubscriptionRealmTypes.js";
 

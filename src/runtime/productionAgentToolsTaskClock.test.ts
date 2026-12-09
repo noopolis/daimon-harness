@@ -1,4 +1,4 @@
-import { readyTaskClockEnvironment, resetTaskClockProcessForTest } from "./taskClockProcess.js";
+import { readyTaskClockEnvironment, resetTaskClockProcessForTest } from "../host/taskClockProcess.js";
 import assert from "node:assert/strict";
 import { chmod, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import test, { type TestContext } from "node:test";
 import { createProductionAgentTools } from "./productionAgentTools.js";
 import type { OrganizationRuntimeAgentConfig } from "./organizationRuntime.js";
-import { readTaskClock } from "./taskClock.js";
+import { readTaskClock } from "../host/taskClock.js";
 
 const raw = '{"version":"noopolis.task-clock.v1","origin":"2024-02-29T12:00:00+02:00","anchorEpochMs":1800000000123}';
 const expected = { FAKETIME: "-90799200.123", FAKETIME_DONT_FAKE_MONOTONIC: "1", LC_ALL: "C", LD_PRELOAD: "/caller/libfaketime.so.1" };

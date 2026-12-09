@@ -4,7 +4,8 @@
 the browser-safe turn loop, published as `@noopolis/daimon/core`.
 
 - Nothing here imports a Node built-in, a Pi package (`@earendil-works/*`), a
-  runtime value from an npm package, or another `src/` folder. Types from
+  runtime value from an npm package, or another `src/` folder than the
+  browser-safe `src/contracts`. Types from
   `@noopolis/mneme` and the engine descriptor table are allowed as types only.
   `npm run check:deps` and `browserBundle.test.ts` enforce this.
 - Side effects go through the ports in `ports.ts` (session, recorder, artifact

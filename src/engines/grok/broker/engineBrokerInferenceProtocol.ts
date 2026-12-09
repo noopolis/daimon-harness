@@ -1,5 +1,5 @@
 import { GROK_BROKER_MODELS, GROK_BROKER_REASONING_EFFORTS } from "./grokWorkerContract.js";
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import type { EngineBrokerTurnLimits } from "./engineBrokerTurnAccounting.js";
 import type { GrokBrokerModel, GrokBrokerReasoningEffort } from "./grokBrokerModelPolicy.js";
 import type { GrokInferencePurpose } from "./inferenceUsageLedger.js";

@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { MemoryRecallAudit } from "@noopolis/mneme";
-import { ensureRuntimeHomeDirectory } from "../runtime/runtimeHomeLayout.js";
+import { ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 
 export interface WakeBenchRow {
   agent: string;

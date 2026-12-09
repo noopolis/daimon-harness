@@ -8,9 +8,9 @@ import { PiHarnessAdapter } from "../pi/piHarness.js";
 import type { EngineBrokerTurnClient } from "../engines/grok/broker/engineBrokerControlClient.js";
 import { attentionTools, type AttentionRegistry } from "./attention.js";
 import type { OrganizationRuntimeAgentConfig } from "./organizationRuntime.js";
-import type { OrganizationRuntimePathAuthority } from "./physicalReadiness.js";
+import type { OrganizationRuntimePathAuthority } from "../engines/physicalReadiness.js";
 import { createProductionAgentTools } from "./productionAgentTools.js";
-import { readTaskClock } from "./taskClock.js";
+import { readTaskClock } from "../host/taskClock.js";
 
 export { codexSandboxProtectedPaths, codexSandboxReadablePaths } from "../engines/codex/runtimeSandbox.js";
 export { grokSandboxProtectedPaths } from "../engines/grok/runtimeSandbox.js";

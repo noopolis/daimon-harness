@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { ORGANIZATION_RUNTIME_CONFIG_V2_SCHEMA } from "../contracts/organizationRuntimeContract.js";
-import { RUNTIME_CONTRACT_MANIFEST } from "../contracts/runtimeContractManifest.js";
+import { ORGANIZATION_RUNTIME_CONFIG_V2_SCHEMA } from "./runtimeContract/organizationRuntimeContract.js";
+import { RUNTIME_CONTRACT_MANIFEST } from "./runtimeContract/runtimeContractManifest.js";
 import { ORGANIZATION_RUNTIME_VERSION, parseOrganizationRuntimeConfig } from "../runtime/organizationRuntime.js";
 import { agyRuntimeHooks } from "./agy/runtimeHooks.js";
 import { codexRuntimeHooks } from "./codex/runtimeHooks.js";

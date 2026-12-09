@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import type { ServerResponse } from "node:http";
 
 import { admitWhenIdle } from "./grokBrokerAdmission.js";
-import { GrokBrokerProxyRefusal } from "./grokBrokerProxy.js";
-import type { GrokBrokerCredentialAuthority, GrokBrokerUpstream } from "./grokBrokerProxy.js";
+import { GrokBrokerProxyRefusal } from "./grokBrokerProxyContract.js";
+import type { GrokBrokerCredentialAuthority, GrokBrokerUpstream } from "./grokBrokerProxyContract.js";
 import { parseGrokUpstreamUsage } from "./grokBrokerTurnMeter.js";
 import type { GrokInferenceGrants } from "./grokInferenceGrants.js";
 import { authorizeGrokInferenceProxyRequest } from "./grokInferenceProxyRequest.js";

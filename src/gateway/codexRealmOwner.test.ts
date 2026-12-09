@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 
 import { startCodexSubscriptionRealm } from "../engines/codex/codexSubscriptionRealm.js";
-import type { PortableRealmAuthority } from "../runtime/portableSubscriptionRealmTypes.js";
+import type { PortableRealmAuthority } from "../engines/subscription/portableSubscriptionRealmTypes.js";
 import { parseCodexAuth, renderCodexAuth, type CodexTokens } from "./codexCredential.js";
 import { CodexAuthStale, CodexRealmLost, createCodexRealmOwner } from "./codexRealmOwner.js";
 import { CodexRefreshRejected, type CodexRefresh } from "./codexRefresh.js";

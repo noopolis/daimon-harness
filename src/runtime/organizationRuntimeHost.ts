@@ -1,11 +1,11 @@
 import type { AttentionRegistry } from "./attention.js";
 import { consumeDurableAdmission, registerRecordingVerifier } from "./organizationRuntimeAdmission.js";
-import { readTaskClock, taskClockChildEnvironment } from "./taskClock.js";
+import { readTaskClock, taskClockChildEnvironment } from "../host/taskClock.js";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import type { AgentHandle, AgentStatus, WakeEvent } from "../core/index.js";
 import { sanitizeWakeCompletionText } from "./wakeAcceptanceTypes.js";
 import { startOrganizationRuntimeEngine } from "./engineDispatcher.js";
-import type { OrganizationRuntimePathAuthority } from "./physicalReadiness.js";
+import type { OrganizationRuntimePathAuthority } from "../engines/physicalReadiness.js";
 import {
   prepareProductionReadiness,
   type OrganizationRuntimeHostReadiness

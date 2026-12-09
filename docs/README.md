@@ -30,7 +30,8 @@ Source map:
 - [`src/runtime/`](../src/runtime/) - organization-runtime config, HTTP control process, durable
   wake acceptance, schedules, attention, production tool mounting, and engine
   readiness.
-- [`src/contracts/`](../src/contracts/) - data-only JSON Schema and contract constants.
+- [`src/contracts/`](../src/contracts/) - pure shared constants and helpers.
+- [`src/engines/runtimeContract/`](../src/engines/runtimeContract/) - the runtime config contract, parser and manifest.
 - [`src/observability/`](../src/observability/) - causal event helpers and org observation.
 - [`src/mcp/`](../src/mcp/) - tool server used by production MCP mounts.
 

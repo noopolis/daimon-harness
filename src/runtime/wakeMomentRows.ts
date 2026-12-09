@@ -4,7 +4,13 @@ import path from "node:path";
 import { WAKE_MOMENTS } from "../contracts/wakeMomentContract.js";
 import { openMomentFile, syncMomentDirectory, WakeMomentFault } from "./wakeMomentFs.js";
 import { WakeMomentIo } from "./wakeMomentIo.js";
-import type { WakeMomentRow } from "./wakeMomentRecorder.js";
+import type { WakeSnapshot } from "./wakeMomentSnapshot.js";
+
+export type WakeMomentRow = {
+  version: typeof WAKE_MOMENTS.version; agent_id: string; execution_id: string; started_at: string;
+  deliveries: { acceptance_id: string; delivery_id: string; kind: string; occurred_at: string }[];
+  snapshots: WakeSnapshot[]; error?: string;
+};
 
 /** One append write and fsync. A torn prior append is delimited, never mistaken for this attempt. */
 export async function appendWakeMomentRow(directory: string, row: WakeMomentRow, io = new WakeMomentIo()): Promise<void> {

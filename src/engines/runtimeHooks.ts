@@ -1,13 +1,11 @@
-import type { CliEngineOptions } from "../pi/cliSession.js";
-import type { PiWakeEnvironmentContextRef } from "../pi/piAgentWakeSupport.js";
-import type { OrganizationRuntimeAgentConfig, OrganizationRuntimeConfig } from "../runtime/organizationRuntime.js";
-import type { EngineReadiness } from "../runtime/engineReadiness.js";
-import type { OrganizationRuntimePathAuthority } from "../runtime/physicalReadiness.js";
+import type { OrganizationRuntimeAgentConfig, OrganizationRuntimeConfig, OrganizationRuntimePathAuthority } from "./runtimeContract/organizationRuntimeTypes.js";
+import type { CliEngineOptions } from "./cliContract.js";
+import type { EngineReadiness } from "./executableReadiness.js";
+import type { EngineRuntimeHome } from "./runtimeHomeContract.js";
 import type { AgySubscriptionRealm } from "./agy/agySubscriptionRealm.js";
 import type { EngineBrokerControlClient, EngineBrokerTurnClient } from "./grok/broker/engineBrokerControlClient.js";
 
-export type RuntimeDirectoryEntry = Readonly<{ uid: number; gid: number; mode: number }>;
-export type RuntimeDirectoryIdentity = Readonly<{ uid: number; gid: number; firstWorkerUid?: number }>;
+export type { RuntimeDirectoryEntry, RuntimeDirectoryIdentity } from "./runtimeHomeContract.js";
 
 export type RuntimeHostResources = {
   agyRealm?: AgySubscriptionRealm;
@@ -20,12 +18,14 @@ export type CredentialGate = Pick<AgySubscriptionRealm, "withCredential" | "clos
 export type RuntimeSandbox = Readonly<{
   codexSandboxPaths?: { readonly protectedPaths: readonly string[]; readonly readablePaths: readonly string[] };
 }>;
+/** The part of the wake context an engine reads: the id of the wake in progress. */
+export type EngineWakeRef = Readonly<{ current?: string }>;
 export type RuntimeSessionContext = Readonly<{
   agent: OrganizationRuntimeAgentConfig;
   engineHomePath: string;
   agyBusAddress?: string;
   grokBroker?: EngineBrokerTurnClient;
-  wakeEnvironmentContext: PiWakeEnvironmentContextRef;
+  wakeEnvironmentContext: EngineWakeRef;
   sandbox: RuntimeSandbox;
 }>;
 export type RuntimeSandboxContext = Readonly<{
@@ -39,12 +39,10 @@ export type RuntimeSandboxContext = Readonly<{
 export type EngineCliAuthCommand = Readonly<{ configPath: string; kind: "agy-login" }>;
 
 /** Runtime authority and provider behavior used by the generic host. */
-export interface RuntimeEngineHooks {
+export interface RuntimeEngineHooks extends EngineRuntimeHome {
   readonly cliCommandKind?: EngineCliAuthCommand["kind"];
   parseCliArguments?(arguments_: readonly string[]): EngineCliAuthCommand | undefined;
   runCliCommand?(config: OrganizationRuntimeConfig): Promise<void>;
-  readonly runtimeHomeShape: "private" | "worker-traversable";
-  assertRuntimeHomeDirectory?(entry: RuntimeDirectoryEntry, label: string, runtime: RuntimeDirectoryIdentity): void;
   /** Preserve gateway checks, broker readiness, then realm startup order. */
   readonly hostReadinessOrder: number;
   prepareHostReadiness(agents: readonly OrganizationRuntimeAgentConfig[], paths: OrganizationRuntimePathAuthority, resources: RuntimeHostResources): Promise<void>;

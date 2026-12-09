@@ -6,15 +6,15 @@ import path from "node:path";
 
 import { canonicalJson } from "../../../contracts/canonicalJson.js";
 import { DAIMON_GROK_SYSTEM_PROMPT } from "./grokWorkerContract.js";
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
-import { grokSandboxProtectedPaths } from "../../../runtime/engineDispatcher.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
+import { grokSandboxProtectedPaths } from "../runtimeSandbox.js";
 import { parseEngineBrokerServiceConfig, type EngineBrokerServiceRegistration } from "./engineBrokerServiceConfig.js";
 import { parseEngineBrokerTurnLimits, type EngineBrokerTurnLimits } from "./engineBrokerTurnAccounting.js";
 import { grokBrokerWorkerConfigPins, grokBrokerWorkerConfigSha256 } from "./grokBrokerWorkerConfig.js";
 import type { GrokBrokerModel, GrokBrokerReasoningEffort } from "./grokBrokerModelPolicy.js";
 import { grokWorkerSkillsSha256, parseAgentSkills, type AgentSkill } from "./grokWorkerSkills.js";
 import { GROK_WORKER_SANDBOX_PROFILE, grokWorkerEventsPathFor, renderGrokWorkerSandboxProfile, grokWorkerSandboxProfileSha256 } from "./grokWorkerSandboxProfile.js";
-import { parseOrganizationRuntimeConfig } from "../../../runtime/organizationRuntime.js";
+import { parseOrganizationRuntimeConfig } from "../../runtimeContract/organizationRuntimeParsing.js";
 
 export const GROK_BROKER_PROJECTION_VERSION = GROK_ENGINE_BROKER.projectionVersion;
 

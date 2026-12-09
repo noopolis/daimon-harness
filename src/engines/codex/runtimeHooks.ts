@@ -1,15 +1,16 @@
 import path from "node:path";
-import { ensureRuntimeHomeDirectory } from "../../runtime/runtimeHomeLayout.js";
-import { resolveCodexWakeTimeoutMs, resolveCodexWakeTokenCeiling } from "../../pi/cliSession.js";
-import { prepareEngineExecutable } from "../../runtime/engineReadiness.js";
-import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../../runtime/turnUsageLedger.js";
-import { recordCodexTurnRequests } from "../../runtime/turnRequestLedger.js";
+import { ensureRuntimeHomeDirectory } from "../../host/runtimeHomeLayout.js";
+import { resolveCodexWakeTimeoutMs, resolveCodexWakeTokenCeiling } from "./piWakeLimits.js";
+import { prepareEngineExecutable } from "../executableReadiness.js";
+import { privateRuntimeHome } from "../runtimeHomeContract.js";
+import { recordTurnUsage, resolveTurnUsageLedgerPath } from "../ledger/turnUsageLedger.js";
+import { recordCodexTurnRequests } from "./turnRequestLedger.js";
 import { bareMountedToolNamingRule, type RuntimeEngineHooks } from "../runtimeHooks.js";
 import { assertNoCodexHomeCredential, requireCodexGateway, verifyCodexGateway } from "./gatewayProvider.js";
 import { codexSandboxProtectedPaths, codexSandboxReadablePaths } from "./runtimeSandbox.js";
 
 export const codexRuntimeHooks: RuntimeEngineHooks = {
-  runtimeHomeShape: "private",
+  ...privateRuntimeHome,
   hostReadinessOrder: 0,
   async prepareHostReadiness(agents, paths) {
     // The gateway is the sole holder of the login; no realm lease or per-wake copy here.

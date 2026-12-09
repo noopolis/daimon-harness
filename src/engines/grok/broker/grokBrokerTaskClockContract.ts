@@ -16,3 +16,14 @@ export const GROK_BROKER_TASK_CLOCK = {
 } as const;
 
 export type GrokWorkerConfigVariant = "unclocked" | "clocked";
+
+export type GrokBrokerProviderClockObservation = Readonly<{
+  requests: number;
+  linesRewritten: number;
+  requestsWithoutDateLine: number;
+  /** Date-like message lines outside the injected block; absent on older seals. */
+  linesIgnored?: number;
+  /** The last rewritten line's dates; null until a line is rewritten. */
+  injectedDate: string | null;
+  taskDate: string | null;
+}>;

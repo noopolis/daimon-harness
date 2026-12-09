@@ -1,4 +1,4 @@
-import type { PortableEngineKind } from "../engines/descriptors.js";
+import type { PortableEngineKind } from "../descriptors.js";
 
 export type PortableRealmProfile = Readonly<{
   engine: PortableEngineKind;

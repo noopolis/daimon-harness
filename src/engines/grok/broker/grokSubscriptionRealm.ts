@@ -1,6 +1,6 @@
-import { GROK_SUBSCRIPTION_REALM } from "../../../runtime/contractManifest.js";
-import { createPortableSubscriptionRealm } from "../../../runtime/portableSubscriptionRealm.js";
-export type { PortableSubscriptionRealm as GrokSubscriptionRealm, PortableSubscriptionRealmOptions as GrokSubscriptionRealmOptions } from "../../../runtime/portableSubscriptionRealmTypes.js";
+import { GROK_SUBSCRIPTION_REALM } from "../../runtimeContract/runtimeContractManifest.js";
+import { createPortableSubscriptionRealm } from "../../subscription/portableSubscriptionRealm.js";
+export type { PortableSubscriptionRealm as GrokSubscriptionRealm, PortableSubscriptionRealmOptions as GrokSubscriptionRealmOptions } from "../../subscription/portableSubscriptionRealmTypes.js";
 
 let startRealm: ReturnType<typeof createPortableSubscriptionRealm> | undefined;
 /** The Grok realm the auth gateway holds for life. */

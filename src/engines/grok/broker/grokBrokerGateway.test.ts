@@ -7,7 +7,7 @@ import { gatewayKeyDigest, GATEWAY_KEY_TABLE_VERSION, parseGatewayKeyTable } fro
 import { createGrokRealmOwner } from "../../../gateway/grokRealmOwner.js";
 import { parseGrokAuth, type GrokLogin } from "../../../gateway/grokCredential.js";
 import { startGatewayServer } from "../../../gateway/server.js";
-import type { PortableRealmAuthority } from "../../../runtime/portableSubscriptionRealmTypes.js";
+import type { PortableRealmAuthority } from "../../subscription/portableSubscriptionRealmTypes.js";
 import { createGrokGatewayAuthority, createGrokGatewayUpstream } from "./grokBrokerGateway.js";
 import { startGrokBrokerProxy } from "./grokBrokerProxy.js";
 import { GrokBrokerTurnMeter } from "./grokBrokerTurnMeter.js";

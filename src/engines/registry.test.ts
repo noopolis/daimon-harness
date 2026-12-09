@@ -10,7 +10,7 @@ const execute = promisify(execFile);
 test("handlers and barrels initialize from every isolated import entry point", async () => {
   const entries = ["index", "registry", "contract", "descriptors", "authHooks", "configHooks", "piHooks", "runtimeHooks",
     "grok/broker/index", "../runtime/engineReadiness", "../pi/cliEnvironment", "../pi/cliSession", "../pi/auth",
-    "../pi/cliChildOutput", "../pi/cliEngineSpawn", "../pi/modelConfig", "../contracts/runtimeContractManifest",
+    "../pi/cliChildOutput", "../pi/cliEngineSpawn", "../pi/modelConfig", "runtimeContract/runtimeContractManifest",
     ...ENGINE_IDS.flatMap((id) =>
     ["index", "piHooks", "runtimeHooks", "authHooks", "configHooks"].map((name) => `${id}/${name}`))];
   for (const entry of entries) {

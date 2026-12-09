@@ -1,6 +1,6 @@
 import { ENGINE_DESCRIPTORS, type EngineKind } from "../engines/descriptors.js";
 import type { RuntimeHostResources } from "../engines/runtimeHooks.js";
-import { gatewayFromEnvironment } from "../gateway/agentGateway.js";
+import { gatewayFromEnvironment } from "../host/agentGateway.js";
 
 /** Fail closed when a new subscription engine has no production owner. */
 export function assertSubscriptionAuthority(engine: EngineKind, resources: RuntimeHostResources, environment: NodeJS.ProcessEnv = process.env): void {

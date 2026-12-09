@@ -1,6 +1,6 @@
 import { DREAM_DELIVERY_PREFIX, isCanonicalScheduleDeliveryId } from "./scheduleSlots.js";
 import { createHash, timingSafeEqual } from "node:crypto";
-import { readTaskClock } from "./taskClock.js";
+import { readTaskClock } from "../host/taskClock.js";
 import { parseOrganizationRuntimeConfig, parseOrganizationRuntimeWakeRequest, wakeTextLimit, type OrganizationRuntimeConfig, type OrganizationRuntimeHost, type OrganizationRuntimeShutdownCompletion } from "./organizationRuntime.js";
 import { createOrganizationRuntimeHostWithAttention } from "./organizationRuntimeHost.js";
 import { WakeFuse, type WakeBudgetSnapshot } from "./wakeFuse.js";

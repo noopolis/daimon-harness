@@ -2,10 +2,10 @@ import { reportEngineTaskClockGap } from "../pi/engineTaskClock.js";
 import { assertSubscriptionAuthority } from "./subscriptionAuthority.js";
 import { getEngineHandler } from "../engines/registry.js";
 import type { RuntimeHostResources } from "../engines/runtimeHooks.js";
-import { readTaskClock } from "./taskClock.js";
+import { readTaskClock } from "../host/taskClock.js";
 import { memoryClockOptions } from "../pi/memoryClock.js";
 import type { OrganizationRuntimeConfig } from "./organizationRuntime.js";
-import { prepareOrganizationRuntimePaths, type OrganizationRuntimePathAuthority } from "./physicalReadiness.js";
+import { prepareOrganizationRuntimePaths, type OrganizationRuntimePathAuthority } from "../engines/physicalReadiness.js";
 
 export type OrganizationRuntimeHostReadiness = Readonly<RuntimeHostResources & {
   paths: OrganizationRuntimePathAuthority;

@@ -1,4 +1,4 @@
-import { GROK_ENGINE_BROKER } from "../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../runtimeContract/runtimeContractManifest.js";
 
 /**
  * Per-request token accounting read off a Grok `streaming-messages-json`

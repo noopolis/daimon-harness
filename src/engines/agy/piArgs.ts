@@ -1,4 +1,4 @@
-import type { CliEngineOptions } from "../../pi/cliSession.js";
+import type { CliEngineOptions } from "../cliContract.js";
 
 /**
  * AGY's headless invocation.

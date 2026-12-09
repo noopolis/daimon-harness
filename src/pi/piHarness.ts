@@ -25,9 +25,9 @@ import { type PiWakeEnvironmentContextRef } from "./piAgentWakeSupport.js";
 import { DAIMON_WAKE_ID_ENV } from "./cliEnvironment.js";
 import { createPiWorldTools, piWorldToolNames, type PiWorldBinding } from "./worldTools.js";
 import type { PiWorldToolContextRef } from "./worldNudge.js";
-import { ensureRuntimeHome, ensureRuntimeHomeDirectory } from "../runtime/runtimeHomeLayout.js";
-import { readyTaskClockEnvironment } from "../runtime/taskClockProcess.js";
-import { readTaskClock, taskClockChildEnvironment, taskClockProcessEnvironment } from "../runtime/taskClock.js";
+import { ensureRuntimeHome, ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
+import { readyTaskClockEnvironment } from "../host/taskClockProcess.js";
+import { readTaskClock, taskClockChildEnvironment, taskClockProcessEnvironment } from "../host/taskClock.js";
 import { createClockedMemoryRuntime, memoryClockOptions } from "./memoryClock.js";
 import { verifyTaskClockProcess, type TaskClockProcessProbe } from "./taskClockProcess.js";
 import {

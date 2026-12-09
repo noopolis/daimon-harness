@@ -1,4 +1,4 @@
-import { CACHED_READ_TOKEN_WEIGHT } from "../../core/index.js";
+import { CACHED_READ_TOKEN_WEIGHT } from "../../contracts/cachedTokenWeight.js";
 /**
  * Per-wake engine bounds, and the one place they are decided.
  *

@@ -1,5 +1,7 @@
 import { getEngineHandler } from "../engines/registry.js";
-import { createCliSessionFactory, type CliEngineKind, type CliEngineOptions } from "./cliSession.js";
+import type { CliEngineOptions } from "../engines/cliContract.js";
+import type { EngineKind } from "../engines/descriptors.js";
+import { createCliSessionFactory } from "./cliSessionFactory.js";
 
 export interface EngineRunResult {
   readonly durationMs: number;
@@ -9,7 +11,7 @@ export interface EngineRunResult {
 }
 
 export const runEngineDetailed = async (
-  engine: CliEngineKind,
+  engine: EngineKind,
   prompt: string,
   paths: { readonly workspacePath: string; readonly runtimeHomePath?: string }
 ): Promise<EngineRunResult> => {
@@ -35,7 +37,7 @@ export const runEngineDetailed = async (
 };
 
 export const runEngine = async (
-  engine: CliEngineKind,
+  engine: EngineKind,
   prompt: string,
   paths: { readonly workspacePath: string; readonly runtimeHomePath?: string }
 ): Promise<string> => (await runEngineDetailed(engine, prompt, paths)).text;

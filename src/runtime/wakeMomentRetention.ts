@@ -5,8 +5,7 @@ import path from "node:path";
 import { WAKE_MOMENTS, type WakeMomentRecording } from "../contracts/wakeMomentContract.js";
 import { cleanMomentPaths, openMomentDirectory, openMomentFile, pinMomentStore, removeMomentPath, syncMomentDirectory, writeMomentBytes, type MomentStore } from "./wakeMomentFs.js";
 import { WakeMomentIo } from "./wakeMomentIo.js";
-import { momentLines } from "./wakeMomentRows.js";
-import type { WakeMomentRow } from "./wakeMomentRecorder.js";
+import { momentLines, type WakeMomentRow } from "./wakeMomentRows.js";
 import type { WakeSnapshot } from "./wakeMomentSnapshot.js";
 import { completeSnapshotNames, eligibleSnapshot, indexFromNames, latestSnapshotIndex, snapshotRootName, snapshotTime, writeSnapshotIndex } from "./wakeMomentHistory.js";
 

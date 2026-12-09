@@ -3,17 +3,13 @@ import type { OrganizationRuntimeAgentConfig } from "./organizationRuntime.js";
 import type { StoredWakeAcceptanceRecord } from "./wakeAcceptanceRecord.js";
 import { cleanMomentPaths, pinMomentStore, wakeMomentFailure, type MomentStore } from "./wakeMomentFs.js";
 import { WakeMomentIo, type WakeMomentDeadlineClock, type WakeMomentIoProbe } from "./wakeMomentIo.js";
-import { captureWakeSnapshot, type WakeSnapshot } from "./wakeMomentSnapshot.js";
-import { appendWakeMomentRow } from "./wakeMomentRows.js";
+import { captureWakeSnapshot } from "./wakeMomentSnapshot.js";
+import { appendWakeMomentRow, type WakeMomentRow } from "./wakeMomentRows.js";
 import { pruneWakeMoments } from "./wakeMomentRetention.js";
 export { appendWakeMomentRow } from "./wakeMomentRows.js";
 export { pruneWakeMoments } from "./wakeMomentRetention.js";
 
-export type WakeMomentRow = {
-  version: typeof WAKE_MOMENTS.version; agent_id: string; execution_id: string; started_at: string;
-  deliveries: { acceptance_id: string; delivery_id: string; kind: string; occurred_at: string }[];
-  snapshots: WakeSnapshot[]; error?: string;
-};
+export type { WakeMomentRow } from "./wakeMomentRows.js";
 
 /** Internal seams, intentionally absent from the public runtime barrel/config schema. */
 export type WakeMomentOptions = {

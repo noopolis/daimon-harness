@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import test from "node:test";
 
-import type { PortableRealmAuthority } from "../runtime/portableSubscriptionRealmTypes.js";
+import type { PortableRealmAuthority } from "../engines/subscription/portableSubscriptionRealmTypes.js";
 import { parseCodexAuth, renderCodexAuth, type CodexTokens } from "./codexCredential.js";
 import { createCodexRealmOwner } from "./codexRealmOwner.js";
 import { createCodexRefresh } from "./codexRefresh.js";

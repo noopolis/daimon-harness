@@ -1,5 +1,5 @@
 import { GROK_BROKER_MODELS, GROK_BROKER_REASONING_EFFORTS } from "./broker/grokWorkerContract.js";
-import type { OrganizationRuntimeEngineIntent } from "../../runtime/organizationRuntime.js";
+import type { OrganizationRuntimeEngineIntent } from "../runtimeContract/organizationRuntimeTypes.js";
 import type { ConfigEngineHooks, EngineConfigRecord, EngineConfigParsers } from "../configHooks.js";
 
 export const grokConfigHooks: ConfigEngineHooks = {

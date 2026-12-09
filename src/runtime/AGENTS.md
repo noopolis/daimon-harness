@@ -13,6 +13,12 @@ coordinate wakes.
 Every source file stays below 400 lines. Keep tests beside the contract they
 cover.
 
+What engines also need lives below this folder, and files named here by bare
+name may be there: the clock and runtime-home layout in `../host/`; the config
+parser and contract (`../engines/runtimeContract/`), usage ledgers
+(`../engines/ledger/`), path authority, executable pinning and subscription
+realms in `../engines/`.
+
 `relocateRuntimeConfig` is a pure public helper for one memory-backed agent.
 It validates input and output with the config parser, rebases whole path prefixes
 throughout config values, and preserves `instructions` verbatim. Workspace,

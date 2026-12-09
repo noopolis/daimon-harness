@@ -3,7 +3,7 @@ import { readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 
 import { ENGINE_OUTPUT_RECORD_DIRECTORY } from "../engines/descriptorContracts.js";
-import { ensureRuntimeHomeDirectory } from "../runtime/runtimeHomeLayout.js";
+import { ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 import { createRedactedLineStream } from "./cliStderrLog.js";
 
 /** Records kept per agent: the newest wakes, so a durable home never grows without bound. */

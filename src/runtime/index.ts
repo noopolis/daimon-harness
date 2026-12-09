@@ -2,7 +2,7 @@ export { brokerTaskClockFileFor } from "../engines/grok/broker/grokBrokerSlot.js
 export { GROK_BROKER_TASK_CLOCK, GROK_BROKER_TASK_CLOCK_PRELOAD_PATH, GROK_BROKER_TASK_CLOCK_FILE_PATH, type GrokWorkerConfigVariant } from "../engines/grok/broker/grokBrokerTaskClockContract.js";
 export * from "./organizationRuntime.js";
 export { relocateRuntimeConfig, type RuntimeConfigLocation } from "./relocateRuntimeConfig.js";
-export { parseTaskClock, TASK_CLOCK_VERSION } from "./taskClock.js";
+export { parseTaskClock, TASK_CLOCK_VERSION } from "../host/taskClock.js";
 export * from "./contractManifest.js";
 export * from "../engines/agy/agySubscriptionRealm.js";
 export * from "../engines/codex/codexSubscriptionRealm.js";
@@ -23,13 +23,13 @@ export { assertGrokWorkerDenyPathPlacement, assertGrokWorkerDenyPathShape, asser
 export type { GrokWorkerDenyPathEntry, GrokWorkerDenyPathStep, GrokWorkerDenyPathWorker } from "../engines/grok/broker/grokWorkerDenyPlacement.js";
 export { grokWorkerSandboxProfileSha256, renderGrokWorkerSandboxProfile } from "../engines/grok/broker/grokWorkerSandboxProfile.js";
 export { AGENT_SKILLS_BOUNDS, AGENT_SKILLS_WORKSPACE_DIRECTORY, GROK_WORKER_SKILLS_LAYOUT, GROK_WORKER_SKILLS_VERSION, grokWorkerSkillsSha256, parseAgentSkills, renderGrokWorkerSkillsTree, type AgentSkill, type AgentSkillFile, type GrokWorkerSkillsEntry } from "../engines/grok/broker/grokWorkerSkills.js";
-export { readAgentSkillsDirectory, type AgentSkillsTreePolicy } from "./agentSkillsDirectory.js";
+export { readAgentSkillsDirectory, type AgentSkillsTreePolicy } from "../engines/grok/broker/agentSkillsDirectory.js";
 export { GROK_WORKER_FOREIGN_SKILL_ROOTS, verifyGrokWorkerForeignSkillRoots, verifyGrokWorkerSkills } from "../engines/grok/broker/grokWorkerHomeAttestation.js";
 export { ENGINE_BROKER_SERVICE_V3, engineBrokerRequestLedgerPathFor, engineBrokerSealLedgerPathFor, parseEngineBrokerServiceConfig, type EngineBrokerServiceConfig, type EngineBrokerServiceRegistration } from "../engines/grok/broker/engineBrokerServiceConfig.js";
 export { TURN_SEAL_LEDGER, TURN_SEAL_LEDGER_VERSION } from "../engines/grok/broker/engineBrokerSealLedger.js";
 export { DEFAULT_GROK_BROKER_TURN_LIMITS, ENGINE_BROKER_LIMIT_REASONS, type EngineBrokerLimitReason, type EngineBrokerTurnAccounting,
   type EngineBrokerTurnLimits, type EngineBrokerTurnUsage } from "../engines/grok/broker/engineBrokerTurnAccounting.js";
-export { dedupeTurnUsageRows } from "./turnUsageLedger.js";
+export { dedupeTurnUsageRows } from "../engines/ledger/turnUsageLedger.js";
 export { WakeTransitionLockBlockedError } from "./wakeAcceptanceStore.js";
 export {
   OFFLINE_RECONCILIATION_BLOCKED_CODE,

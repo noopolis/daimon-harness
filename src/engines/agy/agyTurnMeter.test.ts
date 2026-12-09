@@ -6,7 +6,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { createCliSessionFactory } from "../../pi/cliSession.js";
-import type { TurnUsageOutcome } from "../../runtime/turnUsageLedger.js";
+import type { TurnUsageOutcome } from "../ledger/turnUsageLedger.js";
 import type { AgyTurnUsage } from "./agyHeadlessResult.js";
 import type { CodexTurnUsage } from "../codex/codexHeadlessResult.js";
 import { createAgyTurnMeter } from "./agyTurnMeter.js";

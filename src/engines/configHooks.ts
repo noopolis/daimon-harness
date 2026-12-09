@@ -1,5 +1,5 @@
-import { ORGANIZATION_RUNTIME_MAX_TURN_TIMEOUT_MS, ORGANIZATION_RUNTIME_MIN_TURN_TIMEOUT_MS } from "../contracts/organizationRuntimeContract.js";
-import type { OrganizationRuntimeEngineIntent } from "../runtime/organizationRuntime.js";
+import { ORGANIZATION_RUNTIME_MAX_TURN_TIMEOUT_MS, ORGANIZATION_RUNTIME_MIN_TURN_TIMEOUT_MS } from "./runtimeContract/organizationRuntimeContract.js";
+import type { OrganizationRuntimeEngineIntent } from "./runtimeContract/organizationRuntimeTypes.js";
 
 export type EngineConfigRecord = Record<string, unknown>;
 export type EngineConfigParsers = Readonly<{

@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { ENGINE_DESCRIPTORS } from "../engines/descriptors.js";
-import { startCodexSubscriptionRealm } from "../engines/codex/codexSubscriptionRealm.js";
-import { startGrokSubscriptionRealm } from "../engines/grok/broker/grokSubscriptionRealm.js";
+import { ENGINE_DESCRIPTORS } from "../descriptors.js";
+import { startCodexSubscriptionRealm } from "../codex/codexSubscriptionRealm.js";
+import { startGrokSubscriptionRealm } from "../grok/broker/grokSubscriptionRealm.js";
 
 const engines = {
   codex: { title: "Codex", start: startCodexSubscriptionRealm,

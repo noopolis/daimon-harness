@@ -11,8 +11,7 @@ import {
   type OrganizationRuntimeWakeReceiptStatus,
   type WakeReceiptCode,
   type WakeReceiptState,
-  wakeAcceptanceDigest
-} from "./wakeAcceptanceTypes.js";
+  wakeAcceptanceDigest, type WakeExecutionClaim } from "./wakeAcceptanceTypes.js";
 import { sanitizeExecutionError, parseStoredWakeAcceptance, publicAcceptance, publicStatus, type StoredWakeAcceptanceRecord } from "./wakeAcceptanceRecord.js";
 import { assertOfflineReconciliationLeaseAvailable } from "./wakeAcceptanceReconciliation.js";
 import { acquireHostRegistration, pruneDeadHostRegistrations, releaseHostRegistration, type StoreHostRegistration } from "./storeCoordination.js";
@@ -20,7 +19,7 @@ import { WakeAcceptanceIndex } from "./wakeAcceptanceIndex.js";
 import { MAX_WAKE_ACCEPTANCE_RECORDS, WAKE_ACCEPTANCE_COMPACTION_THRESHOLD, staleQueuedFilesToStop, terminalFilesToCompact } from "./wakeAcceptanceRetention.js";
 type Stored = StoredWakeAcceptanceRecord;
 type ActivityRow = OrganizationRuntimeWakeReceiptStatus & Readonly<{ active: boolean; queue_position?: number; execution_error?: string }>;
-export type WakeExecutionClaim = Readonly<{ acceptance_id: string; owner_id: string; generation: string; expires_at: string; acceptance_ids?: readonly string[]; execution_id?: string }>;
+export type { WakeExecutionClaim } from "./wakeAcceptanceTypes.js";
 export type WakeExecutionClaimResult = Readonly<{ state: "acquired"; claim: WakeExecutionClaim }> | Readonly<{ state: "held"; retry_at: string }> | Readonly<{ state: "terminal" }>;
 type DirectoryIdentity = Readonly<{ dev: number; ino: number; uid: number; mode: number }>;
 export type WakeAcceptanceStoreTestOptions = Readonly<{ /** The configured wake text bound; stored records admit it. */ maxWakeTextBytes?: number; claimTtlMs?: number; afterFinalLockAssertion?: () => Promise<void>; nowForTest?: () => number; ownerLiveness?: (lock: TransitionLock) => Promise<boolean>; processIdentity?: () => Promise<Omit<TransitionLock, "owner_id" | "generation">> }>;

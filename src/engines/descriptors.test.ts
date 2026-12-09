@@ -15,7 +15,7 @@ import { ENGINE_BROKER_VERSION, parseEngineBrokerRequest } from "./grok/broker/e
 import { lowerEngineBrokerTurnLimits, DEFAULT_GROK_BROKER_TURN_LIMITS, parseEngineBrokerTurnLimitOverrides } from "./grok/broker/engineBrokerTurnAccounting.js";
 import { parseOrganizationRuntimeConfig, ORGANIZATION_RUNTIME_CONFIG_SCHEMA, ORGANIZATION_RUNTIME_VERSION } from "../runtime/organizationRuntime.js";
 import { canonicalJson } from "../contracts/canonicalJson.js";
-import { RUNTIME_CONTRACT_MANIFEST } from "../contracts/runtimeContractManifest.js";
+import { RUNTIME_CONTRACT_MANIFEST } from "./runtimeContract/runtimeContractManifest.js";
 
 const config = (engine: Record<string, unknown>) => ({
   version: ORGANIZATION_RUNTIME_VERSION,

@@ -21,7 +21,6 @@ export * from "./grokBrokerProxy.js";
 export * from "./grokBrokerProxyBodyShape.js";
 export * from "./grokBrokerProxyJson.js";
 export * from "./grokBrokerProxyRequest.js";
-export { refreshGrokBrokerCredential } from "../../../gateway/grokRefresh.js";
 export * from "./grokBrokerRunBudget.js";
 export * from "./grokBrokerSlot.js";
 export * from "./grokBrokerTaskClock.js";

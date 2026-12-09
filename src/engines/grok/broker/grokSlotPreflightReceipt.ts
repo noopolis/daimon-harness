@@ -1,7 +1,7 @@
 import path from "node:path";
 import { z } from "zod";
 
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import { grokBrokerProjectionSha256, type OrganizationGrokBrokerProjection } from "./grokBrokerProjection.js";
 
 export const GROK_SLOT_PREFLIGHT_VERSION = GROK_ENGINE_BROKER.slotPreflightVersion;

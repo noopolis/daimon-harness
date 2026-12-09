@@ -4,9 +4,9 @@ import { constants, type Stats } from "node:fs";
 import { lstat, open, readdir } from "node:fs/promises";
 import path from "node:path";
 
-import { GROK_ENGINE_BROKER } from "../../../contracts/runtimeContractManifest.js";
+import { GROK_ENGINE_BROKER } from "../../runtimeContract/runtimeContractManifest.js";
 import type { GrokWorkerConfigVariant } from "./grokBrokerTaskClockContract.js";
-import { readAgentSkillsDirectory } from "../../../runtime/agentSkillsDirectory.js";
+import { readAgentSkillsDirectory } from "./agentSkillsDirectory.js";
 import { GROK_WORKER_SKILLS_LAYOUT, grokWorkerSkillsSha256 } from "./grokWorkerSkills.js";
 
 export type GrokWorkerConfigPins = string | Readonly<Record<GrokWorkerConfigVariant, string>>;
