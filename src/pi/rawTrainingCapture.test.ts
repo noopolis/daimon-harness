@@ -13,6 +13,10 @@ import {
   type PiRawTrainingCaptureRef
 } from "./rawTrainingCapture.js";
 import type { createAgentSession } from "@earendil-works/pi-coding-agent";
+import { nodeHash } from "./nodePorts.js";
+import { nodeRuntimeHomeFiles } from "./nodeRuntimeHomeFiles.js";
+import type { PiSession } from "./piAgentWakeSupport.js";
+import { nodeRawTrainingSource } from "./piTurnPorts.js";
 
 const tempDir = (): Promise<string> => mkdtemp(path.join(os.tmpdir(), "daimon-raw-training-"));
 
@@ -80,15 +84,11 @@ describe("Pi raw training capture", () => {
         agentId: "red",
         capture,
         completedAt: new Date(index + 1),
+        files: nodeRuntimeHomeFiles(root),
+        hash: nodeHash,
+        nativeSession: await nodeRawTrainingSource({ model: { id: "teacher" }, sessionFile, sessionId: "native", thinkingLevel: "high" } as unknown as PiSession).nativeSession(),
         options: { enabled: true, retention: { maxTurns: 1 } },
-        runtimeHomePath: root,
-        session: {
-          agent: {},
-          model: { id: "teacher" },
-          sessionFile,
-          sessionId: "native",
-          thinkingLevel: "high"
-        } as unknown as Awaited<ReturnType<typeof createAgentSession>>["session"],
+        session: { model: { id: "teacher" }, sessionId: "native", thinkingLevel: "high" },
         startedAt: new Date(index),
         status: "completed",
         totalMs: 7,

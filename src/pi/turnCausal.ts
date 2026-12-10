@@ -10,7 +10,6 @@ import {
   type TurnInputSubmittedPayload,
   type TurnOutputCompletedPayload
 } from "../observability/causalEvents.js";
-import { summarizePrompt } from "./turnTrace.js";
 
 /**
  * Principal grammar per `specs/CAUSAL.md` §3
@@ -77,7 +76,7 @@ export const stampTurnInputSubmitted = (
     inputContentSha256: sha256Hex(input.event.text),
     inputMessageIds: [input.event.id],
     principalId: agentPrincipalId(input.agentId),
-    promptSha256: summarizePrompt(input.promptText).sha256,
+    promptSha256: sha256Hex(input.promptText),
     runId: resolveRunId(undefined, input.runId),
     runtimeHomePath: input.runtimeHomePath,
     turnId: input.event.id

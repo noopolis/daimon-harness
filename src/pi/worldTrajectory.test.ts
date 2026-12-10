@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
+import { nodeHash } from "./nodePorts.js";
+import { nodeRuntimeHomeFiles } from "./nodeRuntimeHomeFiles.js";
 import {
   capturePiWorldTrajectoryEvent,
   createPiWorldTrajectoryCapture,
@@ -146,7 +148,8 @@ test("writes a versioned join-ready world trajectory without raw instructions or
       instructions: "private football instructions",
       model: { authMethod: "none", model: "qwen3:4b", provider: "local" },
       promptText: "private wake prompt",
-      runtimeHomePath: root,
+      files: nodeRuntimeHomeFiles(root),
+      hash: nodeHash,
       startedAt: new Date("2026-01-01T00:00:00.000Z"),
       status: "completed",
       thinkingLevel: "off",

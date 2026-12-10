@@ -6,13 +6,14 @@ import { BrowserHarnessAdapter, type BrowserMindFactory } from "./browserHarness
 import { memoryLedgerStorage } from "./browserStorage.js";
 import { BrowserKeyVault } from "./keyVault.js";
 import { RunBudget } from "./runBudget.js";
+import { browserRuntimeHomeFiles, memoryFileStore } from "./runtimeHome.js";
 import { BrowserTurnRecorder } from "./turnRecorder.js";
 
 const KEY = "sk-or-v1-harness-0123456789abcdefghij";
 type FakeEvent = { type: "reply"; text: string };
 
 const fakeMind = (reply: (apiKey: string | undefined) => string, seen: string[] = []): BrowserMindFactory<FakeEvent, string> =>
-  async ({ apiKey, budget }) => {
+  async ({ apiKey, budget, home }) => {
     const listeners = new Set<(event: FakeEvent) => void>();
     const session: SessionPort<FakeEvent> = {
       subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
@@ -30,7 +31,8 @@ const fakeMind = (reply: (apiKey: string | undefined) => string, seen: string[] 
       session,
       openDreamSession: async () => session,
       events: { replyText: (event) => event.text, toolEvent: () => undefined },
-      traceModel: "openrouter/fake"
+      traceModel: "openrouter/fake",
+      ...(home === undefined ? {} : { persistTrace: (trace) => home.append("telemetry/turns.ndjson", `${JSON.stringify(trace)}\n`) })
     };
   };
 
@@ -38,23 +40,26 @@ const start = async (createMind: BrowserMindFactory<FakeEvent, string>, budget?:
   const vault = new BrowserKeyVault();
   const storage = memoryLedgerStorage();
   const runBudget = budget ?? new RunBudget();
-  const adapter = new BrowserHarnessAdapter({ createMind, vault, budget: runBudget, recorder: new BrowserTurnRecorder<string>({
-    storage, runId: "run-harness", redact: (value) => vault.redact(value), traceExtras: () => ({ budget: runBudget.snapshot().used })
-  }) });
+  const files = memoryFileStore();
+  const adapter = new BrowserHarnessAdapter({
+    createMind, vault, budget: runBudget, recorder: new BrowserTurnRecorder<string>({ storage, runId: "run-harness" }),
+    homeFor: (agentId) => browserRuntimeHomeFiles(files, agentId)
+  });
   const handle = await adapter.startAgent({ id: "mara", name: "Mara", instructions: "Be brief.", workspacePath: "browser:/w", runtimeHomePath: "browser:/mara" });
-  return { adapter, handle, storage, vault };
+  const traces = async () => (await files.read("mara/telemetry/turns.ndjson")) ?? "";
+  return { adapter, handle, storage, vault, traces, runBudget };
 };
 
 const wake: WakeEvent = { id: "daimon:w1", kind: "manual", text: "ping" };
 
-test("a wake runs one turn, stamps the ledger and traces budget usage", async () => {
-  const { handle, storage, vault } = await start(fakeMind((key) => key === KEY ? "pong" : "no key"));
+test("a wake runs one turn, stamps the ledger, writes the mind's trace into the home and charges the budget", async () => {
+  const { handle, storage, vault, traces, runBudget } = await start(fakeMind((key) => key === KEY ? "pong" : "no key"));
   await vault.set("openrouter", KEY);
   assert.equal((await handle.wake(wake)).text, "pong");
   const ledger = await storage.read("causal");
   assert.deepEqual(ledger.map((line) => JSON.parse(line).type), ["turn.input.submitted", "turn.output.completed"]);
-  const [trace] = await storage.read("traces");
-  assert.deepEqual(JSON.parse(trace!).budget, { turns: 1, requests: 1, tokens: 40, costUsd: 0.001 });
+  assert.equal(JSON.parse((await traces()).trim()).status, "completed");
+  assert.deepEqual(runBudget.snapshot().used, { turns: 1, requests: 1, tokens: 40, costUsd: 0.001 });
   assert.equal(handle.status().state, "idle");
 });
 
@@ -69,11 +74,12 @@ test("a wake without a key, or past the budget, never reaches the session", asyn
 });
 
 test("errors and status leave the harness with the key redacted", async () => {
-  const { handle, storage, vault } = await start(fakeMind((key) => { throw new Error(`401 Incorrect API key provided: ${key}`); }));
+  const { handle, vault, traces } = await start(fakeMind((key) => { throw new Error(`401 Incorrect API key provided: ${key}`); }));
   await vault.set("openrouter", KEY);
   await assert.rejects(handle.wake(wake), (error: Error) => !error.message.includes(KEY) && error.message.includes("[REDACTED]"));
   assert.doesNotMatch(handle.status().lastError ?? "", /harness-0123/u);
-  assert.doesNotMatch((await storage.read("traces")).join("\n"), /harness-0123/u);
+  assert.match(await traces(), /\[REDACTED\]/u);
+  assert.doesNotMatch(await traces(), /harness-0123/u);
 });
 
 test("a repeated delivery replays instead of running twice", async () => {

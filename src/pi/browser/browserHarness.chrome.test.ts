@@ -41,6 +41,10 @@ const upstream = (n: number): CausalEvent => ({
   version: CAUSAL_EVENT_VERSION
 });
 
+type Exported = { ledger: string; home: { path: string; text: string }[] };
+const homeText = (exported: Exported): string => exported.home.map((file) => file.text).join("\n");
+const traceLog = (exported: Exported): string => exported.home.find((file) => file.path === "telemetry/turns.ndjson")?.text ?? "";
+
 test("browser entries bundle with no Node built-ins and no CLI-only modules", async () => {
   for (const entry of [workerEntry, indexEntry]) {
     const bundle = await bundleForBrowser(entry);
@@ -81,33 +85,35 @@ test("headless Chrome runs wakes in a worker: the key only reaches the provider 
     assert.match(failed.error?.message ?? "", /Incorrect API key provided: \[REDACTED\]/u);
     const status = await ok("a", { type: "status" });
     assert.deepEqual((status.budget as { used: unknown }).used, { turns: 2, requests: 2, tokens: 123, costUsd: (status.budget as { used: { costUsd: number } }).used.costUsd });
-    const first = await ok("a", { type: "export" }) as { ledger: string; traces: string };
+    const first = await ok("a", { type: "export" }) as Exported;
     await daimon.stop("a");
 
     await daimon.spawn("b");
     await ok("b", configure("mara-opfs", "opfs"));
     assert.equal((await ok("b", { type: "restore-key", provider: "openrouter" })).restored, true);
     assert.equal((await ok("b", { type: "wake", event: wakeEvent(3, "ping again") })).text, "acted");
-    const second = await ok("b", { type: "export" }) as { ledger: string; traces: string };
+    const second = await ok("b", { type: "export" }) as Exported;
 
     const storage = await dumpOriginStorage(chrome.page);
     assert.match(storage, /daimon-ledger:mara\/lines/u);
     assert.match(storage, /opfs:daimon-ledger-mara-opfs\/causal\.jsonl/u);
     assert.match(storage, /daimon-keys\/keys/u);
+    assert.match(storage, /daimon-home:mara\/files/u);
     const replies = await daimon.replies();
 
     const providerCalls = chrome.requests.filter((request) => request.url.startsWith("https://openrouter.ai/"));
     assert.equal(providerCalls.length, 3);
     assert.equal(providerCalls.every((request) => request.headers.authorization === `Bearer ${KEY}`), true);
     const carried = assertKeyOnlyReachedProvider(chrome, KEY, "https://openrouter.ai", {
-      replies, storage, ledger: first.ledger + second.ledger, traces: first.traces + second.traces
+      replies, storage, ledger: first.ledger + second.ledger, home: homeText(first) + homeText(second)
     });
     assert.equal(carried, 3);
     assert.deepEqual(chrome.pageErrors, []);
 
-    const traces = first.traces.trim().split("\n").map((line) => JSON.parse(line) as { status: string; error?: { message: string } });
+    const traces = traceLog(first).trim().split("\n").map((line) => JSON.parse(line) as { status: string; error?: { message: string } });
     assert.deepEqual(traces.map((trace) => trace.status), ["completed", "failed"]);
     assert.match(traces[1]!.error!.message, /\[REDACTED\]/u);
+    assert.deepEqual(first.home.map((file) => file.path), ["telemetry/causal.jsonl", "telemetry/turns.ndjson", "telemetry/turns/moltnet_chrome-1.json", "telemetry/turns/moltnet_chrome-2.json"]);
 
     const ledgers = [first.ledger, second.ledger].map((ledger) => parseCausalJsonl(ledger));
     for (const parsed of ledgers) assert.deepEqual(parsed.errors, []);

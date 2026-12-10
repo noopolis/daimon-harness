@@ -57,9 +57,9 @@ for (const provider of BROWSER_PROVIDERS.map((entry) => entry.id)) {
       await daimon.ok("live", { type: "set-key", provider, key });
       const woke = await daimon.ok("live", { type: "wake", event: { id: `daimon:live-${provider}`, kind: "manual", text: "Say pong." } });
       assert.ok(String(woke.text).trim().length > 0, "empty reply");
-      const exported = await daimon.ok("live", { type: "export" }) as { ledger: string; traces: string };
+      const exported = await daimon.ok("live", { type: "export" }) as { ledger: string; home: { path: string; text: string }[] };
       const carried = assertKeyOnlyReachedProvider(chrome, key!, browserProvider(provider).origin, {
-        replies: await daimon.replies(), ledger: exported.ledger, traces: exported.traces
+        replies: await daimon.replies(), ledger: exported.ledger, home: exported.home.map((file) => file.text).join("\n")
       });
       assert.ok(carried >= 1, "no provider request carried the key");
     } finally {

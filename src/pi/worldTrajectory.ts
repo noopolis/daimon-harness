@@ -1,13 +1,12 @@
-import { createHash } from "node:crypto";
-import { appendFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import type { HashPort, RuntimeHomeFilesPort } from "../core/index.js";
 
 import type { PiTurnTraceModel } from "./turnTrace.js";
 import { redactTraceText, sanitizeTraceFileId } from "./turnTrace.js";
 import type { PiWorldTurnContext } from "./worldNudge.js";
-import { ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 
 export const WORLD_TRAJECTORY_SCHEMA = "daimon.world_trajectory.v1" as const;
+export const WORLD_TRAJECTORY_DIRECTORY = "telemetry/world-trajectories";
+export const WORLD_TRAJECTORY_LOG = "telemetry/world-trajectories.ndjson";
 
 /**
  * Pi's SessionManager remains the private raw session recorder. This module
@@ -38,7 +37,7 @@ export interface PiWorldTrajectoryIdentity {
   readonly thinkingLevel: string;
 }
 
-export interface PersistPiWorldTrajectoryInput {
+export interface BuildPiWorldTrajectoryInput {
   agentId: string;
   capture: PiWorldTrajectoryCapture;
   completedAt: Date;
@@ -46,12 +45,16 @@ export interface PersistPiWorldTrajectoryInput {
   instructions: string;
   model: PiTurnTraceModel;
   promptText: string;
-  runtimeHomePath: string;
   startedAt: Date;
   status: "completed" | "failed";
   thinkingLevel: string;
   totalMs: number;
   turnId: string;
+}
+
+export interface PersistPiWorldTrajectoryInput extends BuildPiWorldTrajectoryInput {
+  files: RuntimeHomeFilesPort;
+  hash: HashPort;
 }
 
 const asObject = (value: unknown): Record<string, unknown> | undefined =>
@@ -147,15 +150,11 @@ export const capturePiWorldTrajectoryEvent = (
   capture.starts.delete(toolCallId);
 };
 
-const sha256 = (value: string): string =>
-  createHash("sha256").update(value, "utf8").digest("hex");
-
-export const persistPiWorldTrajectory = async (
-  input: PersistPiWorldTrajectoryInput
-): Promise<void> => {
+/** The minimized `daimon.world_trajectory.v1` record of one turn. Pure. */
+export const buildPiWorldTrajectoryRecord = (input: BuildPiWorldTrajectoryInput, hash: HashPort) => {
   const chosenAction = input.capture.calls.findLast((call) =>
     call.name === "world_act" && call.status === "completed");
-  const record = {
+  return {
     agent_id: input.agentId,
     chosen_action: chosenAction === undefined ? undefined : {
       arguments: chosenAction.arguments,
@@ -170,12 +169,12 @@ export const persistPiWorldTrajectory = async (
       provider: input.model.provider,
       thinking_level: input.thinkingLevel
     },
-    instruction: { sha256: sha256(input.instructions) },
+    instruction: { sha256: hash.sha256Hex(input.instructions) },
     outcome: {
       status: chosenAction === undefined ? "no_action" : "pending_world_join",
       join: chosenAction?.result
     },
-    prompt: { sha256: sha256(input.promptText) },
+    prompt: { sha256: hash.sha256Hex(input.promptText) },
     schema: WORLD_TRAJECTORY_SCHEMA,
     started_at: input.startedAt.toISOString(),
     terminal_status: input.status,
@@ -188,17 +187,13 @@ export const persistPiWorldTrajectory = async (
       wake_id: input.context.wakeId
     }
   };
-  const telemetryPath = path.join(input.runtimeHomePath, "telemetry");
-  const trajectoriesPath = await ensureRuntimeHomeDirectory(input.runtimeHomePath, "telemetry/world-trajectories");
-  const bytes = `${JSON.stringify(record, null, 2)}\n`;
-  await writeFile(
-    path.join(trajectoriesPath, `${sanitizeTraceFileId(input.turnId)}.json`),
-    bytes,
-    { encoding: "utf8", mode: 0o600 }
-  );
-  await appendFile(
-    path.join(telemetryPath, "world-trajectories.ndjson"),
-    `${JSON.stringify(record)}\n`,
-    { encoding: "utf8", mode: 0o600 }
-  );
+};
+
+/** `telemetry/world-trajectories/<turn>.json` and one line of `telemetry/world-trajectories.ndjson`. */
+export const persistPiWorldTrajectory = async (
+  input: PersistPiWorldTrajectoryInput
+): Promise<void> => {
+  const record = buildPiWorldTrajectoryRecord(input, input.hash);
+  await input.files.write(`${WORLD_TRAJECTORY_DIRECTORY}/${sanitizeTraceFileId(input.turnId)}.json`, `${JSON.stringify(record, null, 2)}\n`);
+  await input.files.append(WORLD_TRAJECTORY_LOG, `${JSON.stringify(record)}\n`);
 };

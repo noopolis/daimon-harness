@@ -14,9 +14,7 @@ import {
 
 import {
   capturePiRawTrainingEvent,
-  persistPiRawTrainingCapture,
   type PiRawTrainingCapture,
-  type PiRawTrainingCaptureOptions,
 } from "./rawTrainingCapture.js";
 import { summarizeSessionEvent, turnEndReplyText } from "./sessionEvents.js";
 import {
@@ -29,9 +27,7 @@ import type { PiWorldTurnContext } from "./worldNudge.js";
 import type { WakeAcceptanceCapability, WakeAcceptanceStoreLike } from "./wakeAcceptance.js";
 import {
   capturePiWorldTrajectoryEvent,
-  persistPiWorldTrajectory,
   type PiWorldTrajectoryCapture,
-  type PiWorldTrajectoryIdentity,
 } from "./worldTrajectory.js";
 
 export type PiSession = Awaited<ReturnType<typeof createAgentSession>>["session"];
@@ -120,57 +116,3 @@ export const subscribeToPiTurnEvents = (input: {
   return unsubscribe;
 };
 
-export const persistPiTurnArtifacts = async (input: {
-  agentId: string;
-  completedAt: Date;
-  model: PiTurnTraceModel;
-  piSessionForRawCapture?: PiSession;
-  promptText: string;
-  rawTrainingCapture?: PiRawTrainingCapture;
-  rawTrainingCaptureOptions?: PiRawTrainingCaptureOptions;
-  runtimeHomePath: string;
-  startedAt: Date;
-  status: "completed" | "failed";
-  totalMs: number;
-  turnId: string;
-  worldContext?: PiWorldTurnContext;
-  worldTrajectory?: PiWorldTrajectoryCapture;
-  worldTrajectoryIdentity?: PiWorldTrajectoryIdentity;
-}): Promise<void> => {
-  if (input.rawTrainingCapture !== undefined
-    && input.rawTrainingCaptureOptions !== undefined
-    && input.piSessionForRawCapture !== undefined) {
-    await persistPiRawTrainingCapture({
-      agentId: input.agentId,
-      capture: input.rawTrainingCapture,
-      completedAt: input.completedAt,
-      options: input.rawTrainingCaptureOptions,
-      runtimeHomePath: input.runtimeHomePath,
-      session: input.piSessionForRawCapture,
-      startedAt: input.startedAt,
-      status: input.status,
-      totalMs: input.totalMs,
-      turnId: input.turnId,
-      world: input.worldContext,
-    });
-  }
-  if (input.worldContext !== undefined
-    && input.worldTrajectory !== undefined
-    && input.worldTrajectoryIdentity !== undefined) {
-    await persistPiWorldTrajectory({
-      agentId: input.agentId,
-      capture: input.worldTrajectory,
-      completedAt: input.completedAt,
-      context: input.worldContext,
-      instructions: input.worldTrajectoryIdentity.instructions,
-      model: input.model,
-      promptText: input.promptText,
-      runtimeHomePath: input.runtimeHomePath,
-      startedAt: input.startedAt,
-      status: input.status,
-      thinkingLevel: input.worldTrajectoryIdentity.thinkingLevel,
-      totalMs: input.totalMs,
-      turnId: input.turnId,
-    });
-  }
-};

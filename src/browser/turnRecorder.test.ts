@@ -9,7 +9,7 @@ import { checkSeqContiguity, parseCausalJsonl, reconcileEvents } from "@noopolis
 import type { TurnTraceInput, WakeEvent } from "../core/index.js";
 import { stampTurnInputSubmitted, stampTurnOutputCompleted } from "../pi/turnCausal.js";
 import { memoryLedgerStorage } from "./browserStorage.js";
-import { BROWSER_TURN_TRACE_SCHEMA, BrowserTurnRecorder } from "./turnRecorder.js";
+import { BrowserTurnRecorder } from "./turnRecorder.js";
 
 const event: WakeEvent = { id: "moltnet:msg-1", kind: "message", from: "ana", text: "hello mara" };
 const stableEnvelope = ({ recorded_at: _recordedAt, ...rest }: { recorded_at: string }) => rest;
@@ -57,37 +57,30 @@ test("seq is contiguous per run and stream, and Stele reconciles the ledger", as
   }
 });
 
-test("traces keep digests and sizes, never prompt or reply text, and are redacted", async () => {
+test("traces go to the injected writer and nowhere else", async () => {
   const storage = memoryLedgerStorage();
-  const secret = "sk-or-v1-recorder-0123456789abcdefghij";
+  const written: TurnTraceInput<{ provider: string }>[] = [];
   const recorder = new BrowserTurnRecorder<{ provider: string }>({
     storage,
     runId: "run-trace",
-    redact: (value) => String(value).split(secret).join("[REDACTED]"),
-    traceExtras: () => ({ budget: { tokens: 12 } })
+    persistTrace: async (trace) => { written.push(trace); }
   });
   const trace: TurnTraceInput<{ provider: string }> = {
     agentId: "mara",
-    error: { message: `401 invalid key ${secret}`, stage: "engine_prompt" },
     event,
     memoryEnabled: false,
     model: { provider: "openrouter" },
-    outputText: "private reply text",
-    promptText: "private prompt text",
+    outputText: "reply",
+    promptText: "prompt",
     runtimeHomePath: "browser:/mara",
     startedAt: new Date("2026-12-08T10:00:00.000Z"),
-    status: "failed",
-    tools: [{ kind: "session", name: "session_event", type: "agent_end" }],
+    status: "completed",
+    tools: [],
     totalMs: 5
   };
   await recorder.persistTrace(trace);
-  const exported = await recorder.exportTraces();
-  assert.doesNotMatch(exported, /private|recorder-0123/u);
-  const record = JSON.parse(exported) as Record<string, unknown>;
-  assert.equal(record.schema, BROWSER_TURN_TRACE_SCHEMA);
-  assert.deepEqual(record.error, { stage: "engine_prompt", message: "401 invalid key [REDACTED]" });
-  assert.deepEqual(record.budget, { tokens: 12 });
-  assert.equal((record.prompt as { chars: number }).chars, trace.promptText.length);
+  assert.deepEqual(written, [trace]);
+  assert.deepEqual(await storage.read("causal"), []);
 });
 
 test("a blank run id is refused", () => {
