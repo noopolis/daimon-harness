@@ -96,10 +96,12 @@ export class AgentTurnLoop<TEvent, TSession extends SessionPort<TEvent>, TModel,
     // A verbs wake carries the world's own text (where, rules, people, things); a raw nudge body never reaches the model.
     const showsWakeText = (event.kind === "message" && event.delivery !== undefined && event.transportText !== undefined)
       || (surface === "verbs" && worldTurnContext(event, options.hash) === undefined);
+    // With memory, Mneme frames the wake with its own identity header; print it once.
+    const wakeBody = options.memory === undefined ? formatWakePrompt(event) : event.text;
     const safeWakeText = worldContext === undefined
       ? event.text
       : showsWakeText
-        ? `${formatWorldWakePrompt(worldContext, surface)}\n\n${formatWakePrompt(event)}`
+        ? `${formatWorldWakePrompt(worldContext, surface)}\n\n${wakeBody}`
         : formatWorldWakePrompt(worldContext, surface);
     const capture: TurnCapture<TEvent> | undefined = options.artifacts?.begin({ event, worldContext });
     const request = {

@@ -27,7 +27,7 @@ const localModel = Object.freeze({
   provider: "local"
 });
 
-const start = async (tools?: string[]) => {
+const start = async (tools?: string[], memory = false) => {
   const root = await mkdtemp(path.join(os.tmpdir(), "noopolis-daimon-pi-world-verbs-"));
   roots.push(root);
   const calls: SessionInput[] = [];
@@ -41,7 +41,8 @@ const start = async (tools?: string[]) => {
     model: localModel,
     sessionFactory: factory,
     world: { url: "http://simfile-world:19972/v1/world", tokenEnv: "VERB_WORLD_TOKEN" },
-    worldTools: "verbs"
+    worldTools: "verbs",
+    ...(memory ? { memory: { tokenBudget: 1_200 } } : {})
   });
   const handle = await adapter.startAgent({
     id: "dev", name: "Dev", instructions: "Get a coffee.",
@@ -96,5 +97,14 @@ test("a nudge wake keeps its token out of the prompt and writes a world trajecto
   assert.match(prompts[0]!, /run-cafe/u);
   const trajectory = await readFile(path.join(root, "runtime", "telemetry", "world-trajectories", "moltnet_world-nudge-7.json"), "utf8");
   assert.equal(JSON.parse(trajectory).schema, "daimon.world_trajectory.v1");
+  await handle.stop();
+});
+
+test("with memory the wake identity prints once, and nothing asks for a discovery round", async () => {
+  const { prompts, handle } = await start([], true);
+  await handle.wake({ id: "beat-4", kind: "schedule", text: "07:00 Friday. You are at the counter.\nPeople: Max (staff)" });
+  assert.equal(prompts[0]!.split("Wake event:").length - 1, 1);
+  assert.match(prompts[0]!, /People: Max \(staff\)/u);
+  assert.doesNotMatch(prompts[0]!, /Observe current state|world_status|world_capabilities|world_affordances/u);
   await handle.stop();
 });

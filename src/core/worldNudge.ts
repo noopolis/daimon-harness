@@ -70,7 +70,7 @@ export const formatWorldWakePrompt = (context: WorldTurnContext, surface: WorldT
   ...(context.tick === undefined ? [] : [`- tick: ${context.tick}`]),
   "",
   ...(surface === "verbs"
-    ? ["The harness holds this wake's world authority for your verbs.", "Look with read if you need to, then do one thing now."]
+    ? ["The harness holds this wake's world authority for your verbs.", "This wake lists everything in reach. Do one thing now with a verb; use read only for what it says is new."]
     : [
       context.decisionToken === undefined
         ? "Call world_claim before using the other world tools. The harness keeps authority private."
