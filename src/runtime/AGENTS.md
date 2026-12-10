@@ -1172,4 +1172,6 @@ It is the only host whose turns write `daimon.turn_trace.v1`,
 `daimon.world_trajectory.v1` together, so training callers such as Spawnfile's
 scene harness use it instead of a CLI engine. The config carries environment
 variable names, never credentials; the agent gets no shell or file tools, only
-memory and world tools. It never selects or generates a wake.
+memory and world tools. `worldTools: "verbs"` (it needs `world`) gives it the
+fixed `daimon.world-verbs.v1` verbs instead of the protocol tools. It never
+selects or generates a wake.

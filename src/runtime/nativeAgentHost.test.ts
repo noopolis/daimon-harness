@@ -29,6 +29,14 @@ describe("native agent host", () => {
     assert.deepEqual(parsed.model.endpoint, { baseUrl: "https://proxy.test:8317/v1", compatibility: "openai" });
     assert.deepEqual(parsed.rawTrainingCapture, { maxTurns: 500 });
     assert.deepEqual(parsed.world, config.world);
+    assert.equal(parsed.worldTools, undefined);
+    assert.equal(parseNativeAgentHostConfig({ ...config, worldTools: "verbs" }).worldTools, "verbs");
+  });
+
+  it("takes world verbs only with a world", () => {
+    assert.throws(() => parseNativeAgentHostConfig({ ...config, worldTools: "all" }), /protocol or verbs/u);
+    const { world: _world, ...worldless } = config;
+    assert.throws(() => parseNativeAgentHostConfig({ ...worldless, worldTools: "verbs" }), /needs config.world/u);
   });
 
   it("refuses unknown fields, relative paths and inline credentials", () => {

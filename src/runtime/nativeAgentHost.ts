@@ -17,6 +17,8 @@ export interface NativeAgentHostConfig {
   readonly memory?: { readonly tokenBudget?: number };
   readonly rawTrainingCapture?: { readonly maxTurns: number };
   readonly world?: { readonly url: string; readonly tokenEnv: string };
+  /** "verbs" gives the agent the fixed world verbs contract instead of the protocol tools. */
+  readonly worldTools?: "protocol" | "verbs";
 }
 
 export type NativeAgentHostRequest =
@@ -85,7 +87,7 @@ const parseModel = (value: unknown): HarnessModelSpec => {
 /** Strict parse; the config never carries credentials, only environment variable names. */
 export const parseNativeAgentHostConfig = (value: unknown): NativeAgentHostConfig => {
   const config = record(value, "config");
-  exact(config, ["version", "agent", "workspacePath", "runtimeHomePath", "model", "memory", "rawTrainingCapture", "world"], "config");
+  exact(config, ["version", "agent", "workspacePath", "runtimeHomePath", "model", "memory", "rawTrainingCapture", "world", "worldTools"], "config");
   if (config.version !== NATIVE_AGENT_HOST_VERSION) throw new TypeError(`config.version must be ${NATIVE_AGENT_HOST_VERSION}`);
   const agent = record(config.agent, "agent");
   exact(agent, ["id", "name", "instructions"], "agent");
@@ -95,6 +97,8 @@ export const parseNativeAgentHostConfig = (value: unknown): NativeAgentHostConfi
   if (capture !== undefined) exact(capture, ["maxTurns"], "rawTrainingCapture");
   const world = config.world === undefined ? undefined : record(config.world, "world");
   if (world !== undefined) exact(world, ["url", "tokenEnv"], "world");
+  if (config.worldTools !== undefined && config.worldTools !== "protocol" && config.worldTools !== "verbs") throw new TypeError("config.worldTools must be protocol or verbs");
+  if (config.worldTools !== undefined && world === undefined) throw new TypeError("config.worldTools needs config.world");
   return {
     version: NATIVE_AGENT_HOST_VERSION,
     agent: { id: text(agent.id, "agent.id"), name: text(agent.name, "agent.name"), instructions: text(agent.instructions, "agent.instructions") },
@@ -103,7 +107,8 @@ export const parseNativeAgentHostConfig = (value: unknown): NativeAgentHostConfi
     model: parseModel(config.model),
     ...(memory === undefined ? {} : { memory: memory.tokenBudget === undefined ? {} : { tokenBudget: positive(memory.tokenBudget, "memory.tokenBudget") } }),
     ...(capture === undefined ? {} : { rawTrainingCapture: { maxTurns: positive(capture.maxTurns, "rawTrainingCapture.maxTurns") } }),
-    ...(world === undefined ? {} : { world: { url: text(world.url, "world.url"), tokenEnv: text(world.tokenEnv, "world.tokenEnv") } })
+    ...(world === undefined ? {} : { world: { url: text(world.url, "world.url"), tokenEnv: text(world.tokenEnv, "world.tokenEnv") } }),
+    ...(config.worldTools === undefined ? {} : { worldTools: config.worldTools as "protocol" | "verbs" })
   };
 };
 
@@ -131,7 +136,8 @@ export const createNativeAgentAdapter = (config: NativeAgentHostConfig): AgentHa
   ...(config.rawTrainingCapture === undefined ? {} : {
     rawTrainingCapture: { enabled: true, retention: { maxTurns: config.rawTrainingCapture.maxTurns } }
   }),
-  ...(config.world === undefined ? {} : { world: config.world })
+  ...(config.world === undefined ? {} : { world: config.world }),
+  ...(config.worldTools === undefined ? {} : { worldTools: config.worldTools })
 });
 
 /**
