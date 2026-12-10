@@ -46,7 +46,9 @@ export interface PiArtifactSinkInput {
  */
 export const createPiArtifactSink = <TEvent>(input: PiArtifactSinkInput): ArtifactSinkPort<TEvent> => ({
   begin: ({ event, worldContext }) => {
-    const worldTrajectory = worldContext?.decisionToken === undefined ? undefined : createPiWorldTrajectoryCapture();
+    const worldTrajectory = worldContext?.decisionToken === undefined
+      ? undefined
+      : createPiWorldTrajectoryCapture(input.worldTrajectoryIdentity?.surface === "verbs");
     let rawTrainingCapture: PiRawTrainingCapture | undefined;
     return {
       attach: () => {
