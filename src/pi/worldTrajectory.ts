@@ -1,4 +1,4 @@
-import type { HashPort, RuntimeHomeFilesPort } from "../core/index.js";
+import { isWorldVerbName, type HashPort, type RuntimeHomeFilesPort } from "../core/index.js";
 
 import type { PiTurnTraceModel } from "./turnTrace.js";
 import { redactTraceText, sanitizeTraceFileId } from "./turnTrace.js";
@@ -30,11 +30,14 @@ export interface PiWorldTrajectoryToolCall {
 export interface PiWorldTrajectoryCapture {
   readonly calls: PiWorldTrajectoryToolCall[];
   readonly starts: Map<string, number>;
+  /** The agent holds the fixed world verbs: their calls are world calls too. */
+  readonly verbs?: boolean;
 }
 
 export interface PiWorldTrajectoryIdentity {
   readonly instructions: string;
   readonly thinkingLevel: string;
+  readonly surface?: "verbs";
 }
 
 export interface BuildPiWorldTrajectoryInput {
@@ -102,10 +105,14 @@ export const redactWorldTrajectoryValue = (
 const text = (value: unknown): string | undefined =>
   typeof value === "string" && value.length > 0 ? value : undefined;
 
-export const createPiWorldTrajectoryCapture = (): PiWorldTrajectoryCapture => ({
+export const createPiWorldTrajectoryCapture = (verbs = false): PiWorldTrajectoryCapture => ({
   calls: [],
-  starts: new Map()
+  starts: new Map(),
+  ...(verbs ? { verbs: true } : {})
 });
+
+const isWorldCall = (capture: PiWorldTrajectoryCapture, name: string): boolean =>
+  name.startsWith("world_") || (capture.verbs === true && isWorldVerbName(name));
 
 export const capturePiWorldTrajectoryEvent = (
   capture: PiWorldTrajectoryCapture,
@@ -117,7 +124,7 @@ export const capturePiWorldTrajectoryEvent = (
   if (type !== "tool_execution_start" && type !== "tool_execution_end") return;
   const name = text(record?.toolName);
   const toolCallId = text(record?.toolCallId);
-  if (name === undefined || toolCallId === undefined || !name.startsWith("world_")) return;
+  if (name === undefined || toolCallId === undefined || !isWorldCall(capture, name)) return;
   if (type === "tool_execution_start") {
     capture.starts.set(toolCallId, now.getTime());
     capture.calls.push({
@@ -152,8 +159,9 @@ export const capturePiWorldTrajectoryEvent = (
 
 /** The minimized `daimon.world_trajectory.v1` record of one turn. Pure. */
 export const buildPiWorldTrajectoryRecord = (input: BuildPiWorldTrajectoryInput, hash: HashPort) => {
-  const chosenAction = input.capture.calls.findLast((call) =>
-    call.name === "world_act" && call.status === "completed");
+  // The act of the turn: `world_act`, or with verbs any verb but `read`, which only looks.
+  const chosenAction = input.capture.calls.findLast((call) => call.status === "completed"
+    && (call.name === "world_act" || (input.capture.verbs === true && isWorldVerbName(call.name) && call.name !== "read")));
   return {
     agent_id: input.agentId,
     chosen_action: chosenAction === undefined ? undefined : {

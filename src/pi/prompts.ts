@@ -14,7 +14,7 @@ export { formatWakePrompt, preserveModelFacingWakeIdentity } from "../core/index
 export const createResourceLoader = (
   input: AgentStartInput,
   mode: MemoryWakeMode,
-  capabilities: Readonly<{ memory: boolean; world: boolean }>
+  capabilities: Readonly<{ memory: boolean; world: boolean; worldVerbs?: boolean }>
 ): ResourceLoader => {
   const systemPrompt = [
     `You are ${input.name} (${input.id}).`,
@@ -27,12 +27,18 @@ export const createResourceLoader = (
       ]
       : []),
     ...(capabilities.memory ? [getMemorySkillTextForMode(mode)] : []),
-    ...(capabilities.world
+    ...(capabilities.world && capabilities.worldVerbs === true
       ? [
-        "Use only the authenticated world tools and standing instructions to perceive and act. "
-        + "The harness binds wake authority and request identity; choose only the sense, affordance, target, and typed action input exposed by tool schemas."
+        "You act in the world with eight verbs: read, say, go, leave, wait, use, hand and take. "
+        + "Each wake says where you are and what is around you; pick targets only from it. "
+        + "The harness holds wake authority and request identity."
       ]
-      : [])
+      : capabilities.world
+        ? [
+          "Use only the authenticated world tools and standing instructions to perceive and act. "
+          + "The harness binds wake authority and request identity; choose only the sense, affordance, target, and typed action input exposed by tool schemas."
+        ]
+        : [])
   ].filter((section) => section.length > 0).join("\n\n");
 
   return {

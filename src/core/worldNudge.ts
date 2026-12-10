@@ -5,8 +5,13 @@ export const WORLD_NUDGE_VERSION = "simfile.world-nudge.v1" as const;
 
 export type { WorldTurnContext } from "./ports.js";
 
+/** Which world tools an agent holds: the raw world protocol tools, or the fixed verbs over them. */
+export type WorldToolSurface = "protocol" | "verbs";
+
 export interface WorldToolContextRef {
   current?: WorldTurnContext;
+  /** Fixed for the agent's life; "protocol" when unset. */
+  surface?: WorldToolSurface;
 }
 
 const exactKeys = (value: Record<string, unknown>, expected: readonly string[]): boolean => {
@@ -59,13 +64,17 @@ export const worldWakeContext = (event: WakeEvent, hash: HashPort): WorldTurnCon
     wakeId: event.id,
   });
 
-export const formatWorldWakePrompt = (context: WorldTurnContext): string => [
+export const formatWorldWakePrompt = (context: WorldTurnContext, surface: WorldToolSurface = "protocol"): string => [
   context.decisionToken === undefined ? "World-capable organization wake:" : "World decision wake:",
   ...(context.runId === undefined ? [] : [`- run_id: ${context.runId}`]),
   ...(context.tick === undefined ? [] : [`- tick: ${context.tick}`]),
   "",
-  context.decisionToken === undefined
-    ? "Call world_claim before using the other world tools. The harness keeps authority private."
-    : "The harness already bound this wake's authority to the world tools.",
-  "Observe current state and perform one allowed action now."
+  ...(surface === "verbs"
+    ? ["The harness holds this wake's world authority for your verbs.", "This wake lists everything in reach. Do one thing now with a verb; use read only for what it says is new."]
+    : [
+      context.decisionToken === undefined
+        ? "Call world_claim before using the other world tools. The harness keeps authority private."
+        : "The harness already bound this wake's authority to the world tools.",
+      "Observe current state and perform one allowed action now."
+    ])
 ].join("\n");

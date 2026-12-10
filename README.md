@@ -22,6 +22,24 @@ calls carry it without placing it in the model prompt or tool schema. Optional
 world recommendations are ordinary observation fields discovered after the
 independent wake and claim—they are never Daimon wake inputs.
 
+### World verbs
+
+`worldTools: "verbs"` gives an agent the fixed world verbs instead of the raw
+world tools: `read {from?}`, `say {text, to?, on?, volume?}`, `go {to}`,
+`leave`, `wait {for?}`, `use {thing, action}`, `hand {item, to}` and
+`take {item}`. The contract is `daimon.world-verbs.v1`: the same names,
+argument shapes and descriptions on every turn, and fixed wake headings
+(`Rules`, `People`, `Things`, `Holding`, `Reach`, `New`, `Exits`) that print
+`none` when empty. Targets live only in the wake text. Daimon knows one agent
+and no places; every verb goes to a world port. Natively, `read` observes the
+`read` sense (`read/<from>` with `from`) and every other verb is one
+`world_act` whose affordance is the verb name, whose target is what it reaches
+(`everyone` or the bare @name for `say`, `here` for `leave`, `self` for
+`wait`), and whose input carries the rest; the port claims the wake itself.
+The verb `read` replaces Pi's file `read`. Browser worlds pass their own port
+to `createWorldVerbSpecs`. Verb calls land in the existing turn traces, raw
+captures and world trajectories.
+
 ## Install
 
 ```bash
