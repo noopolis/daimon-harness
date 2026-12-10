@@ -1163,3 +1163,13 @@ The wake fuse counts a usage row's tokens through `fuseTokens`
 step; counted in full, one such turn passed the organization ceiling and parked
 its own retry. Cached reads are discounted, never free, so a loop over a cached
 context still meets the ceiling.
+
+`nativeAgentHost.ts` (`daimon-runtime native-agent --config <file>`) runs exactly
+one native Pi agent behind a line protocol: one JSON request per stdin line
+(`wake` or `stop`), one JSON response per stdout line, wakes strictly in order.
+It is the only host whose turns write `daimon.turn_trace.v1`,
+`daimon.pi.raw_training_capture.v2` (opt-in) and, for world-bound wakes,
+`daimon.world_trajectory.v1` together, so training callers such as Spawnfile's
+scene harness use it instead of a CLI engine. The config carries environment
+variable names, never credentials; the agent gets no shell or file tools, only
+memory and world tools. It never selects or generates a wake.
