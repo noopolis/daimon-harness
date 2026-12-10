@@ -23,7 +23,7 @@ import { createResourceLoader } from "./prompts.js";
 import { PiAgentHandle, type PiNativeSessionCreator, type PiSessionCreator, type PiSessionLike } from "./piAgentHandle.js";
 import { type PiWakeEnvironmentContextRef } from "./piAgentWakeSupport.js";
 import { DAIMON_WAKE_ID_ENV } from "./cliEnvironment.js";
-import { createPiWorldTools, piWorldToolNames, type PiWorldBinding } from "./worldTools.js";
+import { createPiWorldTools, createPiWorldVerbTools, piWorldToolNames, type PiWorldBinding } from "./worldTools.js";
 import type { PiWorldToolContextRef } from "./worldNudge.js";
 import { ensureRuntimeHome, ensureRuntimeHomeDirectory } from "../host/runtimeHomeLayout.js";
 import { readyTaskClockEnvironment } from "../host/taskClockProcess.js";
@@ -66,6 +66,8 @@ type PiHarnessBaseOptions = {
   };
   thinkingLevel?: PiThinkingLevel;
   world?: PiWorldBinding;
+  /** "verbs" gives the agent the fixed world verbs instead of the raw world protocol tools. */
+  worldTools?: "protocol" | "verbs";
   productionTools?: readonly ToolDefinition[];
   /** Engine-owned default; an empty list disables Pi builtins for confined CLI engines. */
   toolNames?: readonly string[];
@@ -138,8 +140,9 @@ export class PiHarnessAdapter implements AgentHarnessAdapter {
       }, taskClock);
     const memoryToolContext: PiMemoryToolContextRef | undefined =
       memory === undefined ? undefined : {};
+    const worldVerbs = this.options.worldTools === "verbs";
     const worldToolContext: PiWorldToolContextRef | undefined =
-      this.options.world === undefined ? undefined : {};
+      this.options.world === undefined ? undefined : worldVerbs ? { surface: "verbs" } : {};
     const rawTrainingCaptureRef: PiRawTrainingCaptureRef | undefined =
       this.options.rawTrainingCapture === undefined ? undefined : {};
     const wakeEnvironmentContext: PiWakeEnvironmentContextRef = this.options.wakeEnvironmentContext ?? {};
@@ -158,7 +161,7 @@ export class PiHarnessAdapter implements AgentHarnessAdapter {
         });
       const worldTools = this.options.world === undefined
         ? undefined
-        : createPiWorldTools({
+        : (worldVerbs ? createPiWorldVerbTools : createPiWorldTools)({
           world: this.options.world,
           contextRef: worldToolContext
         });
@@ -190,7 +193,8 @@ export class PiHarnessAdapter implements AgentHarnessAdapter {
         thinkingLevel: this.options.thinkingLevel ?? "off",
         resourceLoader: createResourceLoader(input, mode, {
           memory: memory !== undefined,
-          world: worldTools !== undefined
+          world: worldTools !== undefined,
+          worldVerbs: worldTools !== undefined && worldVerbs
         }),
         tools: [...new Set(toolNames)],
         customTools: worldTools === undefined
@@ -231,7 +235,7 @@ export class PiHarnessAdapter implements AgentHarnessAdapter {
         this.options.rawTrainingCapture,
         worldToolContext === undefined
           ? undefined
-          : { instructions: input.instructions, thinkingLevel: this.options.thinkingLevel ?? "off" },
+          : { instructions: input.instructions, thinkingLevel: this.options.thinkingLevel ?? "off", ...(worldVerbs ? { surface: "verbs" as const } : {}) },
         session,
         wakeEnvironmentContext
       );
@@ -263,7 +267,8 @@ export class PiHarnessAdapter implements AgentHarnessAdapter {
         ? undefined
         : {
           instructions: input.instructions,
-          thinkingLevel: this.options.thinkingLevel ?? "off"
+          thinkingLevel: this.options.thinkingLevel ?? "off",
+          ...(worldVerbs ? { surface: "verbs" as const } : {})
         },
       undefined,
       wakeEnvironmentContext

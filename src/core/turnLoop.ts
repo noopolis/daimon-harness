@@ -19,7 +19,7 @@ import type { WakeAcceptancePort } from "./wakeAcceptancePort.js";
 import type { WakeEnvironmentContextRef } from "./wakeEnvironment.js";
 import { formatDreamPrompt, formatWakePrompt, preserveModelFacingWakeIdentity } from "./wakePrompt.js";
 import { cloneWakeEvent, WakeDeliveryQueue } from "./wakeQueue.js";
-import { formatWorldWakePrompt, worldWakeContext, type WorldToolContextRef } from "./worldNudge.js";
+import { formatWorldWakePrompt, worldTurnContext, worldWakeContext, type WorldToolContextRef } from "./worldNudge.js";
 
 export interface TurnLoopOptions<TEvent, TSession extends SessionPort<TEvent>, TModel, TCapability> {
   readonly agentId: string;
@@ -92,11 +92,15 @@ export class AgentTurnLoop<TEvent, TSession extends SessionPort<TEvent>, TModel,
     const worldContext = options.worldToolContext === undefined
       ? undefined
       : worldWakeContext(event, options.hash);
+    const surface = options.worldToolContext?.surface;
+    // A verbs wake carries the world's own text (where, rules, people, things); a raw nudge body never reaches the model.
+    const showsWakeText = (event.kind === "message" && event.delivery !== undefined && event.transportText !== undefined)
+      || (surface === "verbs" && worldTurnContext(event, options.hash) === undefined);
     const safeWakeText = worldContext === undefined
       ? event.text
-      : event.kind === "message" && event.delivery !== undefined && event.transportText !== undefined
-        ? `${formatWorldWakePrompt(worldContext)}\n\n${formatWakePrompt(event)}`
-        : formatWorldWakePrompt(worldContext);
+      : showsWakeText
+        ? `${formatWorldWakePrompt(worldContext, surface)}\n\n${formatWakePrompt(event)}`
+        : formatWorldWakePrompt(worldContext, surface);
     const capture: TurnCapture<TEvent> | undefined = options.artifacts?.begin({ event, worldContext });
     const request = {
       eventId: /^(simfile|moltnet|mneme|daimon):.+$/u.test(event.id) ? event.id : `daimon:${event.id}`,

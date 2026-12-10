@@ -4,8 +4,13 @@ import { Type } from "@earendil-works/pi-ai";
 import { defineTool, type ToolDefinition } from "@earendil-works/pi-coding-agent";
 
 import {
+  createWorldProtocolVerbPort,
   createWorldToolSpecs,
+  createWorldVerbSpecs,
   WORLD_TOOL_LIMITS,
+  WORLD_VERB_NAMES,
+  WORLD_VERB_SHAPES,
+  type WorldVerbName,
   WORLD_TOOL_NAMES,
   WorldToolError,
   type WorldBinding,
@@ -77,3 +82,37 @@ export const createPiWorldTools = (input: CreatePiWorldToolsInput): PiWorldTool[
   }));
 
 export const piWorldToolNames = (tools: PiWorldTool[]): string[] => tools.map((tool) => tool.name);
+
+const verbSchemas = Object.freeze(Object.fromEntries(WORLD_VERB_NAMES.map((verb) => {
+  const properties = Object.fromEntries(WORLD_VERB_SHAPES[verb].arguments.map((entry) => {
+    const value = entry.values === undefined
+      ? Type.String({ minLength: 1, maxLength: entry.maximum, description: entry.description })
+      : Type.String({ enum: [...entry.values], description: entry.description });
+    return [entry.name, entry.required ? value : Type.Optional(value)];
+  }));
+  return [verb, Type.Object(properties, { additionalProperties: false })];
+})) as unknown as Record<WorldVerbName, ReturnType<typeof Type.Object>>);
+
+/**
+ * The fixed world verbs for a native Pi agent, mapped onto the world
+ * protocol tools (`read` observes, the rest act). The verb `read` replaces
+ * Pi's file `read` builtin for this agent; files stay reachable through bash.
+ */
+export const createPiWorldVerbTools = (input: CreatePiWorldToolsInput): PiWorldTool[] => {
+  const protocol = createWorldToolSpecs({
+    world: input.world,
+    contextRef: input.contextRef,
+    fetch: input.fetch,
+    timeoutMs: input.timeoutMs,
+    maxResponseBytes: input.maxResponseBytes,
+    isProxy: types.isProxy,
+    readEnvironment: input.readEnvironment ?? ((name: string) => process.env[name])
+  });
+  return createWorldVerbSpecs({ port: createWorldProtocolVerbPort(protocol, input.contextRef) }).map((spec) => defineTool({
+    name: spec.name,
+    label: spec.label,
+    description: spec.description,
+    parameters: verbSchemas[spec.name],
+    execute: (toolCallId, params, signal) => spec.execute(toolCallId, params as Record<string, unknown>, signal)
+  }));
+};
